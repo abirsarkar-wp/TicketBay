@@ -13,7 +13,7 @@ Users register, log in, search events, book tickets and cancel bookings; admins 
 | Area | What it does |
 |------|--------------|
 | Auth | Register and log in; passwords hashed with scrypt; HS256 JWT valid for 1 day |
-| Events | Upcoming-events list, search by name, venue, category, date range and price range |
+| Discovery | Poster grid of upcoming events, a "Happening soon" carousel, one-tap category and date chips, and search by name, venue, category, date range and price range |
 | Admin | Create, edit, delete events; add seats. Event codes are unique |
 | Booking | Book 1..N tickets (never more than seats left, never for an event that has started); total price is fixed at booking time |
 | My bookings | List your bookings; cancel one (yours only, once, before the event starts) and its seats return to the event |
@@ -34,10 +34,13 @@ frontend/
   src/
     App.jsx         shell, navigation, toasts
     AuthPage.jsx    login / register
-    EventsPage.jsx  dashboard, search filters, admin create/edit
-    EventCard.jsx   one event: book, edit, delete, add seats
-    EventForm.jsx   create/edit dialog
-    BookingsPage.jsx my bookings with Cancel
+    EventsPage.jsx  discovery page: carousel, filter chips, poster grid
+    Carousel.jsx    swipeable "Happening soon" row (CSS scroll-snap)
+    EventCard.jsx   poster card: showtime, price, Book; admin edit/delete
+    Poster.jsx      poster image, or a flat category-coloured fallback
+    BookingDialog.jsx checkout: ticket stepper, total, confirm
+    EventForm.jsx   admin create/edit dialog, with Add seats
+    BookingsPage.jsx my bookings as tickets, with Cancel
     api.js          fetch wrapper and formatting helpers
 docs/             screenshots and test report
 ```
@@ -94,7 +97,7 @@ All event and booking endpoints need `Authorization: Bearer <token>`. Errors com
 | POST | `/api/auth/login` | anyone | `{ email, password }` → `{ token, user }` |
 | GET | `/api/events` | user | upcoming events, soonest first |
 | GET | `/api/events/search` | user | query: `name`, `venue` (partial, case-insensitive), `category`, `from`, `to` (ISO dates), `minPrice`, `maxPrice`; all optional, combined with AND |
-| POST | `/api/events` | admin | `{ code, name, venue, category, startsAt, price, seats }` (201); 409 on duplicate code |
+| POST | `/api/events` | admin | `{ code, name, venue, category, startsAt, price, seats, posterUrl? }` (201); 409 on duplicate code. `posterUrl` is optional and must be http(s) |
 | PUT | `/api/events/:id` | admin | any subset of the fields above; 409 on duplicate code |
 | DELETE | `/api/events/:id` | admin | 204; also deletes the event's bookings |
 | POST | `/api/events/:id/add-seats` | admin | `{ seats }`, whole number ≥ 1 |
@@ -113,31 +116,49 @@ All event and booking endpoints need `Authorization: Bearer <token>`. Errors com
 - **Search returns past events too** (the list endpoint does not), so a date-range search can find them; their Book button is disabled.
 - **Known limit:** the role is read from the token, so a demoted admin keeps admin rights until the token expires (1 day).
 
+## UI design
+
+A flat, Material-inspired look built for scanning and fast booking, not visual effects:
+
+- **Flat surfaces, one accent.** Near-black app bar, white cards with light elevation, a single rose accent for every primary action. No glass, blur or decorative gradients; the only gradient is the dark scrim that keeps text readable over carousel posters.
+- **Posters first.** Events show as 2:3 poster cards in a 2–5 column grid. Events without a poster get a flat, category-coloured one with the event name, so the grid never has holes.
+- **Scan order on each card:** category, title, showtime, venue, price, then the Book button. "Only N left", "Sold out" and "Started" badges sit on the poster; the button itself says why booking is unavailable.
+- **Fast filtering.** Category and date chips ("Today", "Next 7 days", …) apply at once; venue, price and custom dates sit under "More filters".
+- **Two-step booking.** Book opens a checkout dialog with a −/+ ticket stepper, the live total, and Confirm.
+- **Accessible by default.** Text and badges meet WCAG AA contrast, chips expose `aria-pressed`, dialogs are native `<dialog>` (focus trap, Escape to close), and the carousel scrolls by swipe, trackpad or its arrow buttons.
+- **Not built:** seat maps. The API tracks a seat *count* per event, not numbered seats, so "picking seats" means choosing how many.
+
 ## Test report
 
-77 API tests, all passing. Coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
+83 API tests, all passing. Coverage: 99% of lines, 93% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
 
 ```
-ℹ tests 77
-ℹ pass 77
+ℹ tests 83
+ℹ pass 83
 ℹ fail 0
 ℹ file         | line % | branch % | funcs %
 ℹ  app.js      | 100.00 |    50.00 |   66.67
 ℹ  auth.js     | 100.00 |    97.06 |  100.00
 ℹ  bookings.js | 100.00 |    96.43 |  100.00
-ℹ  db.js       |  94.55 |    75.00 |  100.00
+ℹ  db.js       |  91.67 |    60.00 |  100.00
 ℹ  errors.js   | 100.00 |   100.00 |  100.00
-ℹ  events.js   | 100.00 |    96.15 |  100.00
-ℹ all files    |  99.16 |    93.75 |   97.78
+ℹ  events.js   | 100.00 |    96.72 |  100.00
+ℹ all files    |  98.65 |    93.48 |   97.83
 ```
 
-The frontend has no automated tests; it was checked by hand in the browser (login, booking, cancelling, duplicate-code error, sold-out card, mobile layout).
+The frontend has no automated tests; it was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).
 
 ## Screenshots
 
-| My bookings | Admin: new event |
+| Poster grid | Checkout dialog |
 |---|---|
-| ![My bookings](docs/screenshots/my-bookings.jpg) | ![New event dialog](docs/screenshots/admin-new-event.jpg) |
+| ![Poster grid](docs/screenshots/poster-grid.jpg) | ![Booking dialog](docs/screenshots/booking-dialog.jpg) |
+| **My bookings** | **Admin: edit event and add seats** |
+| ![My bookings](docs/screenshots/my-bookings.jpg) | ![Edit event dialog](docs/screenshots/admin-edit.jpg) |
+
+<img src="docs/screenshots/mobile.jpg" alt="Mobile layout" width="300">
+
+Demo posters come from picsum.photos; the API stores any http(s) image URL.
 
 ## Development history (TDD)
 
@@ -149,6 +170,9 @@ test(auth): ... (red)        → feat(auth): ...
 test(events): ... (red)      → feat(events): ...
 test(bookings): ... (red)    → feat(bookings): ...
 feat(frontend): ...
+test(events): poster URL (red) → feat(events): poster URL
+test(bookings): poster in my bookings (red) → feat(bookings): ...
+feat(frontend): flat poster-first redesign
 ```
 
 ## My AI Usage
@@ -166,6 +190,9 @@ The full chat history is in [`prompts/`](prompts/).
 - It wrote the React frontend, then started both servers and exercised the app in a browser:
   logging in as admin, booking and cancelling tickets, triggering the duplicate-event-code error,
   checking the sold-out card and the mobile layout. The screenshots come from that run.
+- I then asked it to redesign the UI as a flat, Material-inspired, poster-first layout with a carousel,
+  for fast browsing and booking. It added an optional poster URL to the API (test-first), rebuilt the
+  frontend around poster cards, filter chips and a checkout dialog, and re-checked everything in the browser.
 - It drafted this README and generated the test report.
 
 **Reflection:**
