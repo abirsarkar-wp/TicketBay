@@ -1,11 +1,15 @@
-import { DatabaseSync } from 'node:sqlite';
+/** Opens (or creates) the SQLite database file at `path`, with the schema in place. */
+export function openDb(path) {
+  // Loaded here, not imported at the top: Cloudflare has no node:sqlite and hands its own database to createSchema.
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+  return createSchema(new DatabaseSync(path));
+}
 
 /**
- * Opens (or creates) the SQLite database at `path` and makes sure the schema exists.
+ * Makes sure the schema exists in `db` and returns it.
  * Columns are camelCase so rows can be returned by the API as they come out of SQLite.
  */
-export function openDb(path) {
-  const db = new DatabaseSync(path);
+export function createSchema(db) {
   db.exec(`
     PRAGMA foreign_keys = ON;
 
@@ -55,6 +59,7 @@ export function openDb(path) {
 
 /** Runs `fn` inside a transaction: every write in it lands, or none does. */
 export function transaction(db, fn) {
+  if (db.transactionSync) return db.transactionSync(fn); // Cloudflare's SQLite refuses BEGIN and does this instead
   db.exec('BEGIN');
   try {
     const result = fn();

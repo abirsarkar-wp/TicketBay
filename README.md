@@ -29,6 +29,9 @@ backend/
     bookings.js   book, my bookings, cancel
     db.js         SQLite schema and transaction helper
     server.js     entry point (reads .env)
+    worker.js     Cloudflare entry point (see "Deploying to Cloudflare")
+  wrangler.jsonc  Cloudflare deployment settings
+  scripts/smoke.mjs  checks the main flows against a running copy, local or deployed
   test/           API tests (auth, events, bookings) over an in-memory SQLite DB
 frontend/
   src/
@@ -91,6 +94,26 @@ cd ../frontend
 npm test               # frontend tests (date ranges, admin form save data, categories match the API)
 ```
 
+## Deploying to Cloudflare (free plan)
+
+One Cloudflare Worker serves the built frontend and the API. The API runs in a single SQLite-backed Durable Object: one always-on instance with its own SQLite database, which the free plan includes. Its SQL is synchronous like `node:sqlite`, so the same Express app and transactions run unchanged; `backend/src/worker.js` only adapts the database calls. A new deployment starts with the demo events.
+
+You need a free Cloudflare account. From `backend`:
+
+```powershell
+npx wrangler login     # opens the browser to sign in to Cloudflare
+npm run deploy         # builds the frontend, uploads everything, prints the site address
+npx wrangler secret put JWT_SECRET       # paste a long random string (32+ characters)
+npx wrangler secret put ADMIN_EMAIL
+npx wrangler secret put ADMIN_PASSWORD
+```
+
+Until the three secrets are set, the API answers 503 with what is missing. Setting a secret restarts the API with it.
+
+To try the Cloudflare version locally first, put the same three values in `backend/.dev.vars` (one `NAME=value` per line; git ignores it) and run `npm run dev:cloudflare`, then `node scripts/smoke.mjs http://127.0.0.1:8787 .dev.vars`.
+
+Free-plan limits worth knowing: 100,000 requests a day, and a small CPU budget per request. Password hashing (scrypt) is the heaviest step, so sign-up and login are the requests most likely to hit that budget.
+
 ## API
 
 All event and booking endpoints need `Authorization: Bearer <token>`. Errors come back as `{ "error": "message" }`.
@@ -119,6 +142,7 @@ All event and booking endpoints need `Authorization: Bearer <token>`. Errors com
 - **Seat changes and booking rows are written in one transaction**, so a failure cannot leave seats out of step with bookings.
 - **The booking's `totalPrice` is stored**, rounded to cents, so later price changes do not alter past bookings.
 - **Search returns past events too** (the list endpoint does not), so a date-range search can find them; their Book button is disabled.
+- **On Cloudflare, one Durable Object holds the whole database.** Requests to it run one at a time, which is plenty for a demo but is the ceiling if traffic grows; the failed-login counts live in its memory and reset when it restarts.
 - **Known limit:** the role is read from the token, so a demoted admin keeps admin rights until the token expires (1 day).
 
 ## UI design
