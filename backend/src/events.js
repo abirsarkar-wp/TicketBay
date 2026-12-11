@@ -21,6 +21,10 @@ function validateEvent(event) {
   if (!Number.isInteger(event.seats) || event.seats < 0) {
     throw new HttpError(400, 'seats must be a whole number of at least 0');
   }
+  const posterUrl = event.posterUrl === '' || event.posterUrl == null ? null : event.posterUrl;
+  if (posterUrl !== null && !isHttpUrl(posterUrl)) {
+    throw new HttpError(400, 'posterUrl must be an http(s) image URL');
+  }
   return {
     code: event.code.trim(),
     name: event.name.trim(),
@@ -29,8 +33,12 @@ function validateEvent(event) {
     startsAt: new Date(event.startsAt).toISOString(),
     price: event.price,
     seats: event.seats,
+    posterUrl,
   };
 }
+
+// Only http(s), so a stored URL can never become a javascript: link in the browser.
+const isHttpUrl = (value) => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol);
 
 /** Parses an optional query-string value; returns undefined when it is absent. */
 function queryValue(query, key, parse) {
@@ -84,8 +92,8 @@ export function eventRoutes(db) {
     const event = validateEvent(req.body ?? {});
     assertCodeIsFree(event.code);
     const { lastInsertRowid } = db.prepare(`
-      INSERT INTO events (code, name, venue, category, startsAt, price, seats)
-      VALUES (:code, :name, :venue, :category, :startsAt, :price, :seats)
+      INSERT INTO events (code, name, venue, category, startsAt, price, seats, posterUrl)
+      VALUES (:code, :name, :venue, :category, :startsAt, :price, :seats, :posterUrl)
     `).run(event);
     res.status(201).json(findEvent(lastInsertRowid));
   });
@@ -96,7 +104,7 @@ export function eventRoutes(db) {
     assertCodeIsFree(event.code, existing.id);
     db.prepare(`
       UPDATE events SET code = :code, name = :name, venue = :venue, category = :category,
-        startsAt = :startsAt, price = :price, seats = :seats
+        startsAt = :startsAt, price = :price, seats = :seats, posterUrl = :posterUrl
       WHERE id = :id
     `).run({ ...event, id: existing.id });
     res.json(findEvent(existing.id));
