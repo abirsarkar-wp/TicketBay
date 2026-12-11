@@ -13,9 +13,6 @@ export const isVideoUrl = (url) => /\.(mp4|webm)(\?|#|$)/i.test(url ?? '');
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const SLIDE_MS = 4000;
-// Safari has no requestIdleCallback; a short timeout is close enough there.
-const whenIdle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
-const cancelIdle = window.cancelIdleCallback ?? clearTimeout;
 
 /** Whether the element in `ref` is on screen or within 400px of it, kept up to date as the page scrolls. */
 function useNearScreen() {
@@ -35,12 +32,12 @@ function useNearScreen() {
  */
 export default function Poster({ event, className = '', showName = true }) {
   const urls = [event.posterUrl, ...(event.gallery ?? [])].filter(Boolean);
-  // Off-screen posters run no slide timers, and their videos load later (see Media): a page of 40 cards used to start 57 videos at once.
+  // Off-screen posters run no slide timers.
   const [box, near] = useNearScreen();
   return (
     <div ref={box} className={`relative overflow-hidden ${className}`}>
       {urls.length < 2
-        ? <Media url={urls[0]} event={event} showName={showName} active near={near} className="h-full w-full" />
+        ? <Media url={urls[0]} event={event} showName={showName} active className="h-full w-full" />
         : <Slideshow urls={urls} event={event} showName={showName} near={near} />}
     </div>
   );
@@ -81,7 +78,7 @@ function Slideshow({ urls, event, showName, near }) {
         onTransitionEnd={onTransitionEnd}
       >
         {[...urls, urls[0]].map((url, i) => (
-          <Media key={i} url={url} event={event} showName={showName} active={i % urls.length === current} near={near}
+          <Media key={i} url={url} event={event} showName={showName} active={i % urls.length === current}
             className="h-full w-full shrink-0" />
         ))}
       </div>
@@ -95,32 +92,24 @@ function Slideshow({ urls, event, showName, near }) {
 }
 
 /** One image or muted looping video; videos play only while their slide is showing. Falls back to a flat poster. */
-function Media({ url, event, showName, active, near, className }) {
+function Media({ url, event, showName, active, className }) {
   const [failedUrl, setFailedUrl] = useState(null);
   const video = useRef(null);
   const isVideo = isVideoUrl(url);
-  // Videos near the screen load first, so they get the bandwidth. The rest warm up a few seconds later, spread out,
-  // because starting a video mid-scroll drops frames. Pausing is left to the browser, which already stops off-screen
-  // muted videos; pausing them here made scrolling stutter.
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    if (seen) return;
-    let idleId;
-    const timer = setTimeout(() => { idleId = whenIdle(() => setSeen(true)); }, near ? 0 : 3000 + Math.random() * 3000);
-    return () => { clearTimeout(timer); cancelIdle(idleId); };
-  }, [near, seen]);
+  // Every video loads straight away, so it is ready before it is scrolled to. Pausing off-screen ones is left to
+  // the browser, which already stops off-screen muted videos; pausing them here made scrolling stutter.
   const playing = active && !reducedMotion();
 
   useEffect(() => {
     if (!video.current) return;
     if (playing) video.current.play().catch(() => {}); // autoplay can be refused; the first frame still shows
     else video.current.pause();
-  }, [playing, seen, isVideo]);
+  }, [playing, isVideo]);
 
   if (url && url !== failedUrl && isVideo) {
     return (
       // autoPlay covers the first showing (a play() call at mount gets refused); the effect handles later slides.
-      <video ref={video} src={seen ? url : undefined} aria-hidden="true" muted loop playsInline preload="metadata"
+      <video ref={video} src={url} aria-hidden="true" muted loop playsInline preload="metadata"
         autoPlay={playing}
         onError={() => setFailedUrl(url)} className={`bg-neutral-900 object-cover ${className}`} />
     );

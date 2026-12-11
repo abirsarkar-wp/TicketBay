@@ -133,7 +133,7 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 - **Sliding galleries.** Each event can have a gallery of extra photos and videos. Its poster then slides through the poster and every gallery item in a loop, in the grid, the carousel and the checkout, with dots showing the position. Videos are muted, loop, and play only while their slide is showing.
 - **Reduce motion.** With the system "reduce motion" setting on, nothing slides and videos stay paused.
 - **Fast video loading, smooth scrolling.** Measured in the browser:
-  - Videos near the screen load first; the rest warm up a few seconds later, spread out. Starting videos mid-scroll dropped frames. On the events page 14 of 57 poster videos start in the first 1.5 s instead of all 57, and on the landing page the hero is the only video loading at first instead of one of 14.
+  - Every poster and card video loads as soon as the page opens, so each one is ready before you scroll to it. A version that held back off-screen videos used less data at first, but felt slower and was reverted.
   - Phones get the 360p hero video (0.7 MB) instead of the 720p one (3.4 MB).
   - The page opens connections to the photo and video hosts early.
   - The YouTube reel pauses while scrolled out of view. A playing YouTube player was the main cause of dropped frames: about 12 dropped frames per test scroll became 2–7.
