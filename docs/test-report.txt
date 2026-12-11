@@ -1,0 +1,134 @@
+▶ Auth
+  ▶ POST /api/auth/register
+    ✔ creates a user with the "user" role and returns a token (136.6065ms)
+    ✔ never returns or stores the plain password (55.0286ms)
+    ✔ treats emails case-insensitively and rejects duplicates with 409 (59.066ms)
+    ✔ ignores a role sent by the client (51.1714ms)
+    ✔ rejects an invalid name with 400 (6.0382ms)
+    ✔ rejects an invalid email with 400 (4.8369ms)
+    ✔ rejects an invalid password with 400 (4.699ms)
+    ✔ rejects a missing body with 400 (5.2609ms)
+  ✔ POST /api/auth/register (324.1807ms)
+  ▶ POST /api/auth/login
+    ✔ returns a token and the user for correct credentials (95.9749ms)
+    ✔ rejects a wrong password with 401 (101.7625ms)
+    ✔ rejects an unknown email with the same 401 message (51.368ms)
+  ✔ POST /api/auth/login (249.4083ms)
+  ▶ protected endpoints
+    ✔ reject requests without a token with 401 (5.1804ms)
+    ✔ reject a forged token with 401 (5.5642ms)
+    ✔ reject an expired token with 401 (5.998ms)
+  ✔ protected endpoints (17.0308ms)
+  ▶ ensureAdmin
+    ✔ creates an admin account that can log in (95.9496ms)
+    ✔ promotes an existing user and resets their password (139.0819ms)
+  ✔ ensureAdmin (235.2937ms)
+✔ Auth (826.4711ms)
+▶ Bookings
+  ▶ POST /api/events/:id/book
+    ✔ books tickets, decreases seats and stores the booking record (278.56ms)
+    ✔ keeps the price paid even if the event price changes later (199.2358ms)
+    ✔ allows booking every remaining seat (189.0951ms)
+    ✔ rejects tickets = 0 with 400 and leaves seats unchanged (192.164ms)
+    ✔ rejects tickets = -1 with 400 and leaves seats unchanged (181.8281ms)
+    ✔ rejects tickets = 1.5 with 400 and leaves seats unchanged (177.5947ms)
+    ✔ rejects tickets = "2" with 400 and leaves seats unchanged (182.9795ms)
+    ✔ rejects tickets = null with 400 and leaves seats unchanged (179.6089ms)
+    ✔ rejects tickets = undefined with 400 and leaves seats unchanged (182.0696ms)
+    ✔ rejects more tickets than seats available with 400 and leaves seats unchanged (179.1558ms)
+    ✔ rejects booking an event that has already started with 400 (179.2638ms)
+    ✔ returns 404 for an unknown event (180.3511ms)
+    ✔ requires a token (176.2487ms)
+  ✔ POST /api/events/:id/book (2479.9182ms)
+  ▶ GET /api/bookings/me
+    ✔ lists only the caller's bookings, newest first, with event details (185.9776ms)
+  ✔ GET /api/bookings/me (186.1222ms)
+  ▶ DELETE /api/events/:id with bookings
+    ✔ removes the event together with its bookings (177.9605ms)
+  ✔ DELETE /api/events/:id with bookings (178.1051ms)
+  ▶ POST /api/bookings/:id/cancel
+    ✔ marks the booking cancelled and returns its tickets to the event (180.5229ms)
+    ✔ refuses to cancel the same booking twice with 409 (184.5595ms)
+    ✔ forbids cancelling someone else's booking with 403 (181.7377ms)
+    ✔ forbids an admin from cancelling a user booking with 403 (181.8014ms)
+    ✔ refuses once the event has started with 400 (174.8687ms)
+    ✔ returns 404 for an unknown booking (190.0547ms)
+  ✔ POST /api/bookings/:id/cancel (1094.039ms)
+✔ Bookings (3938.682ms)
+▶ Events
+  ▶ POST /api/events
+    ✔ lets an admin create an event and returns it with an id (226.2055ms)
+    ✔ forbids regular users with 403 (151.1802ms)
+    ✔ rejects a duplicate event code with 409 and a clear error (152.5859ms)
+    ✔ stores the date and time in UTC ISO format (147.1914ms)
+    ✔ rejects code = "" with 400 (141.3418ms)
+    ✔ rejects name = "   " with 400 (140.2155ms)
+    ✔ rejects venue = undefined with 400 (136.6188ms)
+    ✔ rejects category = "picnic" with 400 (133.2164ms)
+    ✔ rejects startsAt = "next tuesday" with 400 (134.7726ms)
+    ✔ rejects price = -1 with 400 (135.0016ms)
+    ✔ rejects price = "10" with 400 (136.9103ms)
+    ✔ rejects seats = 2.5 with 400 (137.1106ms)
+    ✔ rejects seats = -3 with 400 (132.6774ms)
+  ✔ POST /api/events (1906.7753ms)
+  ▶ GET /api/events
+    ✔ lists only upcoming events, soonest first (140.6706ms)
+  ✔ GET /api/events (140.8445ms)
+  ▶ GET /api/events/search
+    ✔ matches part of the name, ignoring case (137.675ms)
+    ✔ matches part of the venue (144.3635ms)
+    ✔ filters by category (134.3954ms)
+    ✔ filters by date range (inclusive) (137.3225ms)
+    ✔ filters by price range (inclusive) (134.4241ms)
+    ✔ combines filters (136.4428ms)
+    ✔ returns every event when no filter is given (139.4136ms)
+    ✔ rejects a non-numeric price with 400 (141.4878ms)
+    ✔ rejects an invalid date with 400 (140.5671ms)
+  ✔ GET /api/events/search (1246.7676ms)
+  ▶ PUT /api/events/:id
+    ✔ updates only the fields sent (140.424ms)
+    ✔ lets an event keep its own code (135.2858ms)
+    ✔ rejects a code another event already has with 409 (136.1258ms)
+    ✔ validates the merged event (136.7565ms)
+    ✔ returns 404 for an unknown event (139.094ms)
+    ✔ forbids regular users with 403 (131.5206ms)
+  ✔ PUT /api/events/:id (819.6388ms)
+  ▶ DELETE /api/events/:id
+    ✔ deletes the event (129.893ms)
+    ✔ returns 404 for an unknown event (136.1905ms)
+    ✔ forbids regular users with 403 (152.1849ms)
+  ✔ DELETE /api/events/:id (418.5427ms)
+  ▶ POST /api/events/:id/add-seats
+    ✔ adds seats to the event (130.1459ms)
+    ✔ rejects seats = 0 with 400 (138.9444ms)
+    ✔ rejects seats = -5 with 400 (130.7944ms)
+    ✔ rejects seats = 1.5 with 400 (125.0175ms)
+    ✔ rejects seats = "10" with 400 (130.0523ms)
+    ✔ rejects seats = undefined with 400 (131.5306ms)
+    ✔ returns 404 for an unknown event (133.9311ms)
+    ✔ forbids regular users with 403 (154.8037ms)
+  ✔ POST /api/events/:id/add-seats (1075.7639ms)
+✔ Events (5608.9331ms)
+ℹ tests 77
+ℹ suites 17
+ℹ pass 77
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6028.0141
+ℹ start of coverage report
+ℹ -------------------------------------------------------------
+ℹ file         | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------
+ℹ src          |        |          |         | 
+ℹ  app.js      | 100.00 |    50.00 |   66.67 | 
+ℹ  auth.js     | 100.00 |    97.06 |  100.00 | 
+ℹ  bookings.js | 100.00 |    96.43 |  100.00 | 
+ℹ  db.js       |  94.55 |    75.00 |  100.00 | 52-54
+ℹ  errors.js   | 100.00 |   100.00 |  100.00 | 
+ℹ  events.js   | 100.00 |    96.15 |  100.00 | 
+ℹ -------------------------------------------------------------
+ℹ all files    |  99.16 |    93.75 |   97.78 | 
+ℹ -------------------------------------------------------------
+ℹ end of coverage report
