@@ -33,7 +33,7 @@ export function bookingRoutes(db) {
 
   router.get('/bookings/me', (req, res) => {
     res.json(db.prepare(`
-      SELECT b.*, e.name AS eventName, e.venue, e.category, e.startsAt
+      SELECT b.*, e.name AS eventName, e.venue, e.category, e.startsAt, e.posterUrl
       FROM bookings b JOIN events e ON e.id = b.eventId
       WHERE b.userId = ?
       ORDER BY b.bookedAt DESC, b.id DESC
