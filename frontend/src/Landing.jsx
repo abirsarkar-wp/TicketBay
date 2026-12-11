@@ -1,5 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
 import Poster, { reducedMotion } from './Poster.jsx';
-import VideoReel from './VideoReel.jsx';
 
 // Free demo media (Pexels photos, Mixkit videos; credits in the README).
 const px = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
@@ -31,6 +31,36 @@ const WALL = [
   { category: 'theatre', name: 'Stand-up', posterUrl: px(10078868) },
 ];
 
+// Full-screen wallpaper: free Mixkit clips (2-4.5 MB each at 720p), crossfading in turn.
+const WALLPAPER = [14084, 43481, 4187, 49464, 14085, 878]; // concert crowd, football, EDM, marathon, Bollywood stage, tennis
+const CLIP_MS = 8000;
+
+/** The hero's moving background. Each clip loads just before its turn, so the page never downloads all six at once. */
+function Wallpaper() {
+  const [current, setCurrent] = useState(0);
+  const videos = useRef([]);
+  useEffect(() => {
+    const timer = setInterval(() => setCurrent((c) => (c + 1) % WALLPAPER.length), CLIP_MS);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    videos.current.forEach((video, i) => {
+      if (i !== current) return video?.pause();
+      video.currentTime = 0;
+      video.play().catch(() => {}); // autoplay can be refused; the poster image still shows
+    });
+  }, [current]);
+
+  return WALLPAPER.map((id, i) => (
+    <video
+      key={id} ref={(el) => { videos.current[i] = el; }}
+      src={i <= current + 1 ? mx(id, 720) : undefined} poster={i === 0 ? px(30433578) : undefined}
+      autoPlay={i === 0} muted loop playsInline preload="auto" aria-hidden="true"
+      className={`absolute inset-0 -z-20 h-full w-full bg-black object-cover transition-opacity duration-1000 ${i === current ? 'opacity-100' : 'opacity-0'}`}
+    />
+  ));
+}
+
 const CATEGORY_TILES = [
   { category: 'concert', name: 'Concerts', blurb: 'Stadium pop, jazz clubs, EDM on the beach', posterUrl: mx(14084), gallery: [px(30433578), mx(4187), px(9418651)] },
   { category: 'sports', name: 'Sports', blurb: 'Derbies, T20 nights, marathons, badminton', posterUrl: mx(43481), gallery: [px(31852382), px(18516620), mx(15687)] },
@@ -44,12 +74,14 @@ export default function Landing({ onAuth }) {
 
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
-      {/* Hero: looping crowd video behind, the featured live performance in a real player beside the pitch. */}
+      {/* Hero: the headline over a full-screen wallpaper of event videos. */}
       <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
         {still
-          ? <img src={px(30433578)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-          : <video src={mx(14084, 720)} poster={px(30433578)} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/85 to-black/40" />
+          ? <img src={px(30433578)} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          : <Wallpaper />}
+        {/* Darker on the left, where the text is (all over on phones, where it spans the width), so it stays readable over any clip. */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/40 bg-gradient-to-r from-black/90 via-black/55 to-black/10 lg:bg-transparent" />
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-neutral-950 to-transparent" />
 
         <header className="mx-auto flex w-full max-w-[96rem] items-center gap-3 px-4 py-4 sm:px-8">
           <span className="text-xl font-black tracking-tight"><span className="text-rose-500">Ticket</span>Bay</span>
@@ -59,8 +91,8 @@ export default function Landing({ onAuth }) {
           </nav>
         </header>
 
-        <div className="mx-auto grid w-full max-w-[96rem] flex-1 grid-cols-1 items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
-          <div>
+        <div className="mx-auto flex w-full max-w-[96rem] flex-1 items-center px-4 py-10 sm:px-8">
+          <div className="max-w-3xl">
             <p className="mb-4 inline-block rounded-full bg-rose-600 px-3 py-1 text-xs font-black tracking-widest uppercase">Live across India</p>
             <h1 className="text-5xl leading-[0.95] font-black tracking-tight uppercase sm:text-7xl xl:text-8xl">
               Live music.<br />Real moments.<br /><span className="text-rose-500">One tap away.</span>
@@ -73,8 +105,6 @@ export default function Landing({ onAuth }) {
               <button className="btn border border-white/40 px-6 py-3 text-base text-white hover:bg-white/10" onClick={() => onAuth('login')}>I have an account</button>
             </div>
           </div>
-
-          <VideoReel />
         </div>
       </section>
 
