@@ -57,7 +57,7 @@ npm install
 copy .env.example .env   # on macOS/Linux: cp .env.example .env
 ```
 
-Edit `.env`: set `JWT_SECRET` to a long random string and choose `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+Edit `.env`: set `JWT_SECRET` to a long random string (at least 32 characters) and choose `ADMIN_EMAIL` / `ADMIN_PASSWORD`. The server refuses to start while either still has its `.env.example` value, because those values are public and would let anyone sign an admin token.
 The admin account is created (or reset to that password) every time the server starts.
 
 ```powershell
@@ -138,21 +138,21 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 
 ## Test report
 
-91 API tests, all passing. Coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
+95 API tests, all passing. Coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
 
 ```
-ℹ tests 91
-ℹ pass 91
+ℹ tests 95
+ℹ pass 95
 ℹ fail 0
 ℹ file         | line % | branch % | funcs %
 ℹ  app.js      | 100.00 |    50.00 |   66.67
-ℹ  auth.js     | 100.00 |    97.06 |  100.00
+ℹ  auth.js     | 100.00 |    97.56 |  100.00
 ℹ  bookings.js | 100.00 |    96.43 |  100.00
 ℹ  db.js       |  92.06 |    66.67 |  100.00
 ℹ  errors.js   | 100.00 |   100.00 |  100.00
 ℹ  events.js   | 100.00 |    97.06 |  100.00
-ℹ  seed.js     |  96.20 |    85.71 |  100.00
-ℹ all files    |  98.28 |    93.46 |   98.08
+ℹ  seed.js     |  96.25 |    85.71 |  100.00
+ℹ all files    |  98.34 |    93.75 |   98.11
 ```
 
 The frontend has no automated tests; it was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).

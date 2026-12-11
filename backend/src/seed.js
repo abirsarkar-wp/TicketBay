@@ -3,7 +3,8 @@ import { validateEvent } from './events.js';
 
 // Demo media: free Pexels photos and Mixkit videos (credits in the README).
 const px = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
-const mx = (id) => `https://assets.mixkit.co/videos/${id}/${id}-720.mp4`;
+// 360p: posters are card-sized, and 720p made the pages download ~5x more video.
+const mx = (id) => `https://assets.mixkit.co/videos/${id}/${id}-360.mp4`;
 
 // [code, name, venue, category, days from today, start hour (IST), price ₹, seats, poster, gallery]
 const EVENTS = [

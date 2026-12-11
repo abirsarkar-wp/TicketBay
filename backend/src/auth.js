@@ -1,19 +1,23 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
 import { HttpError, isNonEmptyString } from './errors.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;
 
-function hashPassword(password) {
+// Async scrypt runs on the thread pool; the sync version froze every other request for ~50 ms per login.
+const scryptAsync = promisify(scrypt);
+
+async function hashPassword(password) {
   const salt = randomBytes(16).toString('hex');
-  return `${salt}:${scryptSync(password, salt, 64).toString('hex')}`;
+  return `${salt}:${(await scryptAsync(password, salt, 64)).toString('hex')}`;
 }
 
-function verifyPassword(password, stored) {
+async function verifyPassword(password, stored) {
   const [salt, hash] = stored.split(':');
-  return timingSafeEqual(Buffer.from(hash, 'hex'), scryptSync(password, salt, 64));
+  return timingSafeEqual(Buffer.from(hash, 'hex'), await scryptAsync(password, salt, 64));
 }
 
 const publicUser = ({ id, name, email, role }) => ({ id, name, email, role });
@@ -26,7 +30,7 @@ export function authRoutes(db, secret) {
   const router = Router();
   const findByEmail = (email) => db.prepare('SELECT * FROM users WHERE email = ?').get(email);
 
-  router.post('/register', (req, res) => {
+  router.post('/register', async (req, res) => {
     const { name, email, password } = req.body ?? {};
     if (!isNonEmptyString(name)) throw new HttpError(400, 'Name is required');
     if (typeof email !== 'string' || !EMAIL_PATTERN.test(email.trim())) {
@@ -37,20 +41,22 @@ export function authRoutes(db, secret) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+    const passwordHash = await hashPassword(password);
+    // Check and insert with no await in between, so two sign-ups with one email cannot both pass the check.
     if (findByEmail(normalizedEmail)) throw new HttpError(409, 'Email is already registered');
 
     const { lastInsertRowid } = db
       .prepare('INSERT INTO users (name, email, passwordHash) VALUES (?, ?, ?)')
-      .run(name.trim(), normalizedEmail, hashPassword(password));
+      .run(name.trim(), normalizedEmail, passwordHash);
     const user = { id: Number(lastInsertRowid), name: name.trim(), email: normalizedEmail, role: 'user' };
     res.status(201).json({ token: signToken(user, secret), user });
   });
 
-  router.post('/login', (req, res) => {
+  router.post('/login', async (req, res) => {
     const { email, password } = req.body ?? {};
     const user = typeof email === 'string' && findByEmail(email.trim().toLowerCase());
     // Same message for unknown email and wrong password, so the API does not reveal which emails exist.
-    if (!user || typeof password !== 'string' || !verifyPassword(password, user.passwordHash)) {
+    if (!user || typeof password !== 'string' || !(await verifyPassword(password, user.passwordHash))) {
       throw new HttpError(401, 'Invalid email or password');
     }
     res.json({ token: signToken(user, secret), user: publicUser(user) });
@@ -79,10 +85,20 @@ export function requireAdmin(req, res, next) {
   next();
 }
 
+/** Returns why the secrets are unsafe to start with, or null. Placeholders from .env.example are public, so a token signed with one can be forged. */
+export function unsafeSecrets({ JWT_SECRET, ADMIN_PASSWORD }) {
+  if (!JWT_SECRET || JWT_SECRET.length < 32 || JWT_SECRET.startsWith('change-me')) {
+    return 'JWT_SECRET must be your own random string of at least 32 characters (not the .env.example value).';
+  }
+  if (ADMIN_PASSWORD?.startsWith('change-me')) return 'ADMIN_PASSWORD is still the .env.example value; choose your own.';
+  return null;
+}
+
 /** Creates the admin account, or promotes an existing user and resets their password. Used at server start. */
-export function ensureAdmin(db, email, password) {
+export async function ensureAdmin(db, email, password) {
+  const passwordHash = await hashPassword(password);
   db.prepare(`
     INSERT INTO users (name, email, passwordHash, role) VALUES ('Admin', ?, ?, 'admin')
     ON CONFLICT (email) DO UPDATE SET role = 'admin', passwordHash = excluded.passwordHash
-  `).run(email.trim().toLowerCase(), hashPassword(password));
+  `).run(email.trim().toLowerCase(), passwordHash);
 }

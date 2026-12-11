@@ -2,7 +2,7 @@ import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { startServer } from './helpers.js';
-import { ensureAdmin } from '../src/auth.js';
+import { ensureAdmin, unsafeSecrets } from '../src/auth.js';
 
 describe('Auth', () => {
   let ctx;
@@ -106,16 +106,42 @@ describe('Auth', () => {
 
   describe('ensureAdmin', () => {
     it('creates an admin account that can log in', async () => {
-      ensureAdmin(ctx.db, 'boss@example.com', 'admin-pass');
+      await ensureAdmin(ctx.db, 'boss@example.com', 'admin-pass');
       const res = await login({ email: 'boss@example.com', password: 'admin-pass' });
       assert.equal(res.body.user.role, 'admin');
     });
 
     it('promotes an existing user and resets their password', async () => {
       await register(validUser);
-      ensureAdmin(ctx.db, 'asha@example.com', 'new-pass');
+      await ensureAdmin(ctx.db, 'asha@example.com', 'new-pass');
       const res = await login({ email: 'asha@example.com', password: 'new-pass' });
       assert.equal(res.body.user.role, 'admin');
     });
+  });
+});
+
+describe('startup secret check', () => {
+  const strong = 'x'.repeat(32);
+  it('rejects a missing, short or example JWT_SECRET', () => {
+    for (const JWT_SECRET of [undefined, 'short', 'change-me-to-a-long-random-string-padding-padding']) {
+      assert.match(unsafeSecrets({ JWT_SECRET }), /JWT_SECRET/);
+    }
+  });
+  it('rejects the example admin password', () => {
+    assert.match(unsafeSecrets({ JWT_SECRET: strong, ADMIN_PASSWORD: 'change-me' }), /ADMIN_PASSWORD/);
+  });
+  it('accepts your own values, and no admin password at all', () => {
+    assert.equal(unsafeSecrets({ JWT_SECRET: strong, ADMIN_PASSWORD: 'my-own-pass' }), null);
+    assert.equal(unsafeSecrets({ JWT_SECRET: strong }), null);
+  });
+});
+
+describe('simultaneous sign-ups with one email', () => {
+  it('creates one account and answers the other with 409, not 500', async () => {
+    const ctx = await startServer();
+    const body = { name: 'Asha', email: 'twin@example.com', password: 'secret1' };
+    const results = await Promise.all([ctx.api('POST', '/api/auth/register', { body }), ctx.api('POST', '/api/auth/register', { body })]);
+    ctx.close();
+    assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
   });
 });
