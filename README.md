@@ -125,6 +125,7 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 - **Scan order on each card:** category, title, showtime, venue, price, then the Book button. "Only N left", "Sold out" and "Started" badges sit on the poster; the button itself says why booking is unavailable.
 - **Fast filtering.** Category and date chips ("Today", "Next 7 days", …) apply at once; venue, price and custom dates sit under "More filters".
 - **Two-step booking.** Book opens a checkout dialog with a −/+ ticket stepper, the live total, and Confirm.
+- **Every screen size.** Checked at 320 px phones, landscape phones, tablets, laptops and 1920 px monitors: the grid goes from 2 to 6 columns and the carousel shows 1 to 4 cards. On phones, dialogs become bottom sheets with full-width buttons. Tap targets are at least 40 px (44 px on touch screens), inputs use 16 px text so iOS does not zoom in, carousel arrows are hidden on touch screens (swipe instead), and animations respect "reduce motion".
 - **Accessible by default.** Text and badges meet WCAG AA contrast, chips expose `aria-pressed`, dialogs are native `<dialog>` (focus trap, Escape to close), and the carousel scrolls by swipe, trackpad or its arrow buttons.
 - **Not built:** seat maps. The API tracks a seat *count* per event, not numbered seats, so "picking seats" means choosing how many.
 

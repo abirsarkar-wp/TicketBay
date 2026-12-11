@@ -90,7 +90,7 @@ export default function EventsPage({ isAdmin, notify }) {
           <button className="btn-primary px-5">Search</button>
         </form>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Category">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Category and date">
           <button type="button" className="chip" aria-pressed={filters.category === ''} onClick={() => apply({ category: '' })}>
             All
           </button>
@@ -113,7 +113,7 @@ export default function EventsPage({ isAdmin, notify }) {
         </div>
 
         <details className="group">
-          <summary className="cursor-pointer text-sm font-bold text-neutral-700 select-none hover:text-neutral-900">
+          <summary className="cursor-pointer py-2.5 text-sm font-bold text-neutral-700 select-none hover:text-neutral-900">
             More filters: venue, price, dates
           </summary>
           <form
@@ -167,7 +167,7 @@ export default function EventsPage({ isAdmin, notify }) {
           {isFiltered && <button className="font-bold text-rose-700 underline" onClick={() => apply(NO_FILTERS)}>Clear filters</button>}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {events.map((event) => (
             <EventCard
               key={event.id}

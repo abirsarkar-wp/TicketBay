@@ -43,22 +43,20 @@ export default function BookingsPage({ notify }) {
                 <Poster
                   event={{ name: b.eventName, category: b.category, posterUrl: b.posterUrl }}
                   showName={false}
-                  className={`aspect-[2/3] w-24 shrink-0 ${cancelled ? 'grayscale' : ''}`}
+                  className={`aspect-[2/3] w-20 shrink-0 sm:w-24 ${cancelled ? 'grayscale' : ''}`}
                 />
-                <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="truncate text-lg font-bold text-neutral-900">{b.eventName}</h2>
-                    <span
-                      className={`shrink-0 rounded px-2 py-0.5 text-xs font-black uppercase ${
-                        cancelled ? 'bg-neutral-200 text-neutral-700' : 'bg-emerald-700 text-white'
-                      }`}
-                    >
-                      {b.status}
-                    </span>
-                  </div>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1 p-3 sm:p-4">
+                  <span
+                    className={`rounded px-2 py-0.5 text-xs font-black uppercase ${
+                      cancelled ? 'bg-neutral-200 text-neutral-700' : 'bg-emerald-700 text-white'
+                    }`}
+                  >
+                    {b.status}
+                  </span>
+                  <h2 className="line-clamp-2 text-lg leading-snug font-bold text-neutral-900">{b.eventName}</h2>
                   <p className="text-sm font-semibold text-neutral-800">{formatDate(b.startsAt)}</p>
                   <p className="truncate text-sm text-neutral-600">{b.venue}</p>
-                  <div className="mt-auto flex items-end justify-between gap-2 border-t border-dashed border-neutral-300 pt-2">
+                  <div className="mt-auto flex flex-wrap items-end justify-between gap-2 self-stretch border-t border-dashed border-neutral-300 pt-2">
                     <p className="text-sm text-neutral-700">
                       <strong className="text-lg text-neutral-900">{formatPrice(b.totalPrice)}</strong>
                       {' '}· {b.tickets} ticket{b.tickets > 1 ? 's' : ''}

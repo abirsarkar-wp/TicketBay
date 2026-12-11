@@ -60,9 +60,9 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
       ref={dialog}
       onClose={onClose}
       aria-labelledby="event-form-title"
-      className="m-auto w-full max-w-2xl rounded-lg bg-white p-0 shadow-2xl"
+      className="m-auto w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-0 shadow-2xl max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none"
     >
-      <form onSubmit={submit} className="space-y-4 p-6">
+      <form onSubmit={submit} className="space-y-4 p-4 sm:p-6">
         <h2 id="event-form-title" className="text-xl font-black text-neutral-900">
           {event.id ? 'Edit event' : 'New event'}
         </h2>
@@ -95,7 +95,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
       {event.id && (
         <form
           onSubmit={(e) => { e.preventDefault(); act(() => onAddSeats(seatsToAdd)); }}
-          className="flex flex-wrap items-end gap-3 border-t border-neutral-200 bg-neutral-100 px-6 py-4"
+          className="flex flex-wrap items-end gap-3 border-t border-neutral-200 bg-neutral-100 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
         >
           <div>
             <label className="label" htmlFor="ev-add-seats">Add seats</label>

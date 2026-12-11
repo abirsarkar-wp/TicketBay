@@ -34,27 +34,27 @@ export default function App() {
   return (
     <div className="min-h-screen bg-neutral-100">
       <header className="sticky top-0 z-30 bg-neutral-900 text-white shadow-md">
-        <div className="mx-auto flex max-w-7xl items-center gap-1 px-3 sm:gap-2 sm:px-4">
-          <span className="mr-1 text-lg font-black tracking-tight sm:mr-4">
+        <div className="mx-auto flex max-w-[96rem] items-center gap-1 px-3 sm:gap-2 sm:px-6">
+          <span className="mr-1 text-base font-black tracking-tight sm:mr-4 sm:text-lg">
             <span className="text-rose-500">Ticket</span>Bay
           </span>
           <nav className="flex">
             {tab('events', 'Events')}
-            {tab('bookings', 'My Bookings')}
+            {tab('bookings', <><span className="hidden sm:inline">My </span>Bookings</>)}
           </nav>
           <div className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden font-semibold sm:inline">{session.user.name}</span>
             {session.user.role === 'admin' && (
               <span className="hidden rounded bg-rose-600 px-1.5 py-0.5 text-[11px] font-black tracking-wider sm:inline">ADMIN</span>
             )}
-            <button onClick={logout} className="rounded-md px-2 py-1.5 font-bold whitespace-nowrap text-neutral-300 hover:bg-white/10 hover:text-white">
+            <button onClick={logout} className="min-h-10 rounded-md px-2 font-bold whitespace-nowrap text-neutral-300 hover:bg-white/10 hover:text-white">
               Log out
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main className="mx-auto max-w-[96rem] px-3 py-5 sm:px-6 sm:py-6">
         {page === 'events'
           ? <EventsPage isAdmin={session.user.role === 'admin'} notify={notify} />
           : <BookingsPage notify={notify} />}
@@ -63,7 +63,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-5 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-md px-4 py-3 text-sm font-semibold text-white shadow-lg ${
+          className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-md px-4 py-3 text-sm font-semibold text-white shadow-lg ${
             toast.kind === 'error' ? 'bg-rose-700' : 'bg-neutral-900'
           }`}
         >

@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 /* Flat, Material-inspired building blocks: solid surfaces, one accent, high contrast. */
+/* 16px text on phones stops iOS Safari zooming in when an input gets focus. */
 @utility input {
-  @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-rose-600 focus:ring-2 focus:ring-rose-600/20;
+  @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-base sm:text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-rose-600 focus:ring-2 focus:ring-rose-600/20;
 }
 @utility label {
   @apply mb-1 block text-xs font-bold tracking-wide text-neutral-600 uppercase;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1 rounded-md px-4 py-2 text-sm font-bold whitespace-nowrap transition focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed;
+  @apply inline-flex min-h-10 items-center justify-center gap-1 rounded-md px-4 py-2 text-sm font-bold whitespace-nowrap transition motion-reduce:transition-none pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed;
 }
 @utility btn-primary {
   @apply btn bg-rose-600 text-white shadow-sm hover:bg-rose-700 disabled:bg-neutral-200 disabled:text-neutral-500 disabled:shadow-none;
@@ -21,7 +22,7 @@
 }
 /* Filter chip; aria-pressed marks the selected one for screen readers and styling alike. */
 @utility chip {
-  @apply inline-flex shrink-0 items-center rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:outline-none aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white;
+  @apply inline-flex min-h-10 shrink-0 items-center rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:outline-none aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white;
 }
 
 dialog::backdrop {
