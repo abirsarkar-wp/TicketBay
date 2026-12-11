@@ -16,8 +16,10 @@ export function validateEvent(event) {
   if (typeof event.startsAt !== 'string' || Number.isNaN(Date.parse(event.startsAt))) {
     throw new HttpError(400, 'startsAt must be a valid date and time');
   }
-  if (typeof event.price !== 'number' || !Number.isFinite(event.price) || event.price < 0) {
-    throw new HttpError(400, 'price must be a number of at least 0');
+  // At most 2 decimals: a price in fractions of a paisa would show one total and charge another after rounding.
+  if (typeof event.price !== 'number' || !Number.isFinite(event.price) || event.price < 0
+    || Math.abs(event.price * 100 - Math.round(event.price * 100)) > 1e-6) {
+    throw new HttpError(400, 'price must be a number of at least 0 with at most 2 decimals');
   }
   if (!Number.isSafeInteger(event.seats) || event.seats < 0) {
     throw new HttpError(400, 'seats must be a whole number of at least 0');

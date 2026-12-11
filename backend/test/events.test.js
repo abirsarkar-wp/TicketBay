@@ -106,6 +106,7 @@ describe('Events', () => {
       ['startsAt', 'next tuesday'],
       ['price', -1],
       ['price', '10'],
+      ['price', 1.005],
       ['seats', 2.5],
       ['seats', -3],
       ['seats', 1e300],

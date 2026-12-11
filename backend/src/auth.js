@@ -61,8 +61,12 @@ export function authRoutes(db, secret) {
 
   router.post('/login', async (req, res) => {
     const { email, password } = req.body ?? {};
-    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-    const key = `${req.ip}|${normalizedEmail}`;
+    const user = typeof email === 'string' && findByEmail(email.trim().toLowerCase());
+    // Same message for unknown email and wrong password, so the API does not reveal which emails exist.
+    if (!user) throw new HttpError(401, 'Invalid email or password');
+
+    // Only real accounts are counted: made-up emails have nothing to guess, and counting them would let a flood fill memory.
+    const key = `${req.ip}|${user.id}`;
     const now = Date.now();
     let failures = failedLogins.get(key);
     if (!failures || failures.resetAt <= now) {
@@ -79,9 +83,7 @@ export function authRoutes(db, secret) {
     // Counted as failed before the slow password check: requests sent at the same moment must not all read the old count.
     failures.count++;
 
-    const user = normalizedEmail && findByEmail(normalizedEmail);
-    // Same message for unknown email and wrong password, so the API does not reveal which emails exist.
-    if (!user || typeof password !== 'string' || !(await verifyPassword(password, user.passwordHash))) {
+    if (typeof password !== 'string' || !(await verifyPassword(password, user.passwordHash))) {
       throw new HttpError(401, 'Invalid email or password');
     }
     failedLogins.delete(key);

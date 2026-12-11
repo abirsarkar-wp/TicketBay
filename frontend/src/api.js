@@ -45,6 +45,23 @@ export const formatPrice = (amount) =>
 // Same rounding as the API, so the total shown is the total charged.
 export const totalPrice = (price, tickets) => Math.round(price * tickets * 100) / 100;
 
+/** The admin form's gallery text: one URL per line, blanks ignored. */
+export const galleryList = (text) => text.split('\n').map((url) => url.trim()).filter(Boolean);
+
+/** The admin event form as the API body. */
+export function eventBody(form, event) {
+  const { seats, ...rest } = form;
+  return {
+    ...rest,
+    startsAt: new Date(form.startsAt).toISOString(),
+    price: Number(form.price),
+    // Unchanged seats are left out: the count shown is from when the form opened, and bookings since then must not be undone.
+    ...(Number(seats) !== event.seats && { seats: Number(seats) }),
+    posterUrl: form.posterUrl.trim() || null,
+    gallery: galleryList(form.gallery),
+  };
+}
+
 /** Turns the filter form into search query params; date inputs cover the whole day. */
 export function toQuery(filters) {
   const query = new URLSearchParams();

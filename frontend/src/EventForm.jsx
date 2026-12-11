@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CATEGORIES } from './api.js';
+import { CATEGORIES, eventBody, galleryList } from './api.js';
 import Poster from './Poster.jsx';
 
 /** ISO (UTC) → value for <input type="datetime-local"> in the browser's time zone. */
@@ -38,20 +38,9 @@ export default function EventForm({ event, onClose, onSave, onAddSeats, onCancel
     if (ok) dialog.current.close();
   }
 
-  const galleryList = form.gallery.split('\n').map((url) => url.trim()).filter(Boolean);
-
   const submit = (e) => {
     e.preventDefault();
-    const { seats, ...rest } = form;
-    act(() => onSave({
-      ...rest,
-      startsAt: new Date(form.startsAt).toISOString(),
-      price: Number(form.price),
-      // Unchanged seats are left out: the count shown is from when the form opened, and bookings since then must not be undone.
-      ...(Number(seats) !== event.seats && { seats: Number(seats) }),
-      posterUrl: form.posterUrl.trim() || null,
-      gallery: galleryList,
-    }));
+    act(() => onSave(eventBody(form, event)));
   };
 
   const field = (id, label, props) => (
@@ -73,7 +62,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats, onCancel
           {event.id ? 'Edit event' : 'New event'}
         </h2>
         <div className="flex gap-5">
-          <Poster event={{ ...form, posterUrl: form.posterUrl.trim(), gallery: galleryList }} className="hidden aspect-[2/3] w-32 shrink-0 rounded-md sm:flex" />
+          <Poster event={{ ...form, posterUrl: form.posterUrl.trim(), gallery: galleryList(form.gallery) }} className="hidden aspect-[2/3] w-32 shrink-0 rounded-md sm:flex" />
           <div className="grid flex-1 gap-4 sm:grid-cols-2">
             {field('code', 'Event code', { placeholder: 'ROCK-2027' })}
             <div>

@@ -93,6 +93,12 @@ describe('Auth', () => {
       assert.equal(other.status, 401); // other emails are not affected
     });
 
+    it('never blocks logins with unknown emails, so they keep no record in memory', async () => {
+      const statuses = [];
+      for (let i = 0; i < MAX_FAILED_LOGINS + 5; i++) statuses.push((await login({ email: 'nobody@example.com', password: 'x' })).status);
+      assert.deepEqual([...new Set(statuses)], [401]);
+    });
+
     it('also blocks wrong passwords sent all at once', async () => {
       const wave = await Promise.all(Array.from({ length: 30 }, () => login({ email: 'asha@example.com', password: 'wrong-password' })));
       const res = await login(validUser);
