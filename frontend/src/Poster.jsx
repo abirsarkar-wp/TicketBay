@@ -35,7 +35,7 @@ function useNearScreen() {
  */
 export default function Poster({ event, className = '', showName = true }) {
   const urls = [event.posterUrl, ...(event.gallery ?? [])].filter(Boolean);
-  // Off-screen posters download no video and run no slide timers: a page of 40 cards used to fetch 57 videos at once.
+  // Off-screen posters run no slide timers, and their videos load later (see Media): a page of 40 cards used to start 57 videos at once.
   const [box, near] = useNearScreen();
   return (
     <div ref={box} className={`relative overflow-hidden ${className}`}>
@@ -128,7 +128,7 @@ function Media({ url, event, showName, active, near, className }) {
   if (url && url !== failedUrl) {
     return (
       <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailedUrl(url)}
-        className={`bg-neutral-200 object-cover ${className}`} />
+        className={`bg-neutral-900 object-cover ${className}`} />
     );
   }
   const style = categoryStyle(event.category);
