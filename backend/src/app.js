@@ -1,5 +1,6 @@
 import express from 'express';
 import { authRoutes, requireAuth } from './auth.js';
+import { eventRoutes } from './events.js';
 
 /** Builds the Express app around an open database. Kept free of I/O so tests can start it on any port. */
 export function createApp({ db, jwtSecret }) {
@@ -8,6 +9,7 @@ export function createApp({ db, jwtSecret }) {
 
   app.use('/api/auth', authRoutes(db, jwtSecret));
   app.use(['/api/events', '/api/bookings'], requireAuth(jwtSecret));
+  app.use('/api/events', eventRoutes(db));
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
