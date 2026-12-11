@@ -66,7 +66,7 @@ npm start
 
 The SQLite database file (`events.db` by default) is created on first start.
 
-Optional demo data: `npm run seed` adds 39 upcoming events in 22 cities across India (concerts, theatre, sports and conferences), each with photos and videos. Dates are counted from today, so they are always upcoming. Running it again skips events that already exist.
+Optional demo data: `npm run seed` adds 39 upcoming events in 22 cities across India (concerts, theatre, sports and conferences), each with photos and videos. Dates are counted from the day you seed, so the events are upcoming then and pass over the following weeks. Running it again skips events whose code already exists, so to refresh the dates, point `DB_PATH` in `.env` at a new file (for example `demo.db`) and seed again; the server then uses that file.
 
 ### 2. Frontend (http://localhost:5173)
 
@@ -87,6 +87,8 @@ or log in with the admin account from `.env` to add events.
 cd backend
 npm test               # all API tests
 npm run test:coverage  # with a coverage table
+cd ../frontend
+npm test               # frontend tests (date ranges, admin form save data)
 ```
 
 ## API
