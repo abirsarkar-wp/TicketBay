@@ -162,7 +162,15 @@ export default function EventsPage({ isAdmin, notify }) {
       </div>
 
       {events === null ? (
-        <p className="py-16 text-center text-neutral-400">Loading events…</p>
+        <div role="status" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+          <span className="sr-only">Loading events…</span>
+          {Array.from({ length: 12 }, (_, i) => (
+            <div key={i} aria-hidden="true" className="overflow-hidden rounded-xl bg-neutral-900 ring-1 ring-white/10 motion-safe:animate-shimmer" style={{ animationDelay: `${i * 80}ms` }}>
+              <div className="aspect-[2/3] bg-neutral-800" />
+              <div className="space-y-2 p-3"><div className="h-3 w-1/3 rounded bg-neutral-800" /><div className="h-4 w-4/5 rounded bg-neutral-800" /><div className="h-3 w-1/2 rounded bg-neutral-800" /><div className="mt-4 h-10 rounded-md bg-neutral-800" /></div>
+            </div>
+          ))}
+        </div>
       ) : events.length === 0 ? (
         <div className="rounded-lg border-2 border-dashed border-white/15 py-16 text-center text-neutral-400">
           No events match.{' '}
@@ -170,9 +178,10 @@ export default function EventsPage({ isAdmin, notify }) {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {events.map((event) => (
+          {events.map((event, i) => (
             <EventCard
               key={event.id}
+              style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }} // one after another, at most half a second in all
               event={event}
               isAdmin={isAdmin}
               onBook={() => setBooking(event)}

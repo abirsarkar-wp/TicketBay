@@ -10,12 +10,12 @@ export function availability(event) {
 }
 
 /** Poster card for the grid: scan the poster, title, showtime and price, then Book. */
-export default function EventCard({ event, isAdmin, onBook, onEdit, onDelete }) {
+export default function EventCard({ event, isAdmin, onBook, onEdit, onDelete, style }) {
   const status = availability(event);
   const canBook = !hasStarted(event) && event.seats > 0;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl bg-neutral-900 ring-1 ring-white/10 transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/60 hover:ring-white/25 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <article style={style} className="motion-safe:animate-rise group flex flex-col overflow-hidden rounded-xl bg-neutral-900 ring-1 ring-white/10 transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/60 hover:ring-white/25 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <div className="relative overflow-hidden">
         <Poster event={event} className="aspect-[2/3] w-full transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
         {status && (

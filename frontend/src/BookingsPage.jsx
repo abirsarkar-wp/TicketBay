@@ -28,18 +28,26 @@ export default function BookingsPage({ notify }) {
       </div>
 
       {bookings === null ? (
-        <p className="py-16 text-center text-neutral-400">Loading bookings…</p>
+        <div role="status" className="grid gap-4 lg:grid-cols-2">
+          <span className="sr-only">Loading bookings…</span>
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} aria-hidden="true" className="flex h-36 overflow-hidden rounded-lg bg-neutral-900 ring-1 ring-white/10 motion-safe:animate-shimmer" style={{ animationDelay: `${i * 80}ms` }}>
+              <div className="w-24 shrink-0 bg-neutral-800" />
+              <div className="flex-1 space-y-2 p-4"><div className="h-3 w-1/4 rounded bg-neutral-800" /><div className="h-5 w-3/4 rounded bg-neutral-800" /><div className="h-3 w-1/2 rounded bg-neutral-800" /></div>
+            </div>
+          ))}
+        </div>
       ) : bookings.length === 0 ? (
         <div className="rounded-lg border-2 border-dashed border-white/15 py-16 text-center text-neutral-400">
           You have no bookings yet.
         </div>
       ) : (
         <ul className="grid gap-4 lg:grid-cols-2">
-          {bookings.map((b) => {
+          {bookings.map((b, i) => {
             const cancelled = b.status === 'cancelled';
             const canCancel = !cancelled && !hasStarted(b);
             return (
-              <li key={b.id} className="flex overflow-hidden rounded-lg bg-neutral-900 shadow-sm ring-1 ring-white/10">
+              <li key={b.id} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }} className="motion-safe:animate-rise flex overflow-hidden rounded-lg bg-neutral-900 shadow-sm ring-1 ring-white/10">
                 <Poster
                   event={{ name: b.eventName, category: b.category, posterUrl: b.posterUrl }}
                   showName={false}

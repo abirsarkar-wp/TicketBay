@@ -93,20 +93,22 @@ export default function Landing({ onAuth }) {
 
         <div className="mx-auto grid w-full max-w-[96rem] flex-1 grid-cols-1 items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <p className="mb-4 inline-block rounded-full bg-rose-600 px-3 py-1 text-xs font-black tracking-widest uppercase">Live across India</p>
+            <p className="motion-safe:animate-rise mb-4 inline-block rounded-full bg-rose-600 px-3 py-1 text-xs font-black tracking-widest uppercase">Live across India</p>
             <h1 className="text-5xl leading-[0.95] font-black tracking-tight uppercase sm:text-7xl xl:text-8xl">
-              Live music.<br />Real moments.<br /><span className="text-rose-500">One tap away.</span>
+              {['Live music.', 'Real moments.', 'One tap away.'].map((line, i) => (
+                <span key={line} className={`block motion-safe:animate-rise ${i === 2 ? 'text-rose-500' : ''}`} style={{ animationDelay: `${100 + i * 120}ms` }}>{line}</span>
+              ))}
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-neutral-300">
+            <p className="mt-6 max-w-xl text-lg text-neutral-300 motion-safe:animate-rise [animation-delay:500ms]">
               Concerts, sports, theatre and conferences from Kochi to Shillong. Find a show, pick your seats, done.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3 motion-safe:animate-rise [animation-delay:600ms]">
               <button className="btn-primary px-6 py-3 text-base" onClick={() => onAuth('register')}>Get started, it's free</button>
               <button className="btn border border-white/40 px-6 py-3 text-base text-white hover:bg-white/10" onClick={() => onAuth('login')}>I have an account</button>
             </div>
           </div>
 
-          <div>
+          <div className="motion-safe:animate-rise [animation-delay:350ms]">
             <h2 className="mb-3 text-sm font-black tracking-widest text-rose-400 uppercase">Top live moments</h2>
             <VideoReel />
             <p className="mt-2 text-xs text-neutral-400">Played from the artists' channels on YouTube.</p>
@@ -136,13 +138,13 @@ export default function Landing({ onAuth }) {
 
       {/* Categories */}
       <section className="mx-auto max-w-[96rem] px-4 pb-16 sm:px-8">
-        <h2 className="mb-6 text-3xl font-black tracking-tight uppercase sm:text-5xl">Pick your <span className="text-rose-500">vibe</span></h2>
+        <h2 className="reveal mb-6 text-3xl font-black tracking-tight uppercase sm:text-5xl">Pick your <span className="text-rose-500">vibe</span></h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {CATEGORY_TILES.map((tile) => (
             <button
               key={tile.category}
               onClick={() => onAuth('register')}
-              className="group relative overflow-hidden rounded-lg text-left focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none"
+              className="reveal group relative overflow-hidden rounded-lg text-left focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none"
             >
               <Poster event={tile} showName={false} className="aspect-[4/5] w-full transition duration-500 group-hover:scale-105 motion-reduce:transition-none" />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent p-5 pt-16">
@@ -157,7 +159,7 @@ export default function Landing({ onAuth }) {
 
       {/* Closing call to action */}
       <section className="bg-rose-600">
-        <div className="mx-auto flex max-w-[96rem] flex-col items-start gap-6 px-4 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
+        <div className="reveal mx-auto flex max-w-[96rem] flex-col items-start gap-6 px-4 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
           <h2 className="text-4xl leading-none font-black tracking-tight uppercase sm:text-6xl">Your next night out<br />starts here.</h2>
           <div className="flex flex-wrap gap-3">
             <button className="btn bg-neutral-950 px-6 py-3 text-base text-white hover:bg-black" onClick={() => onAuth('register')}>Create free account</button>

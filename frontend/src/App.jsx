@@ -1,9 +1,16 @@
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { loadSession, saveSession, clearSession } from './api.js';
 import AuthPage from './AuthPage.jsx';
 import Landing from './Landing.jsx';
 import EventsPage from './EventsPage.jsx';
 import BookingsPage from './BookingsPage.jsx';
+import { reducedMotion } from './Poster.jsx';
+
+/** Runs a page change as a cross-fade where the browser can (View Transitions API); elsewhere it just happens. */
+const smoothly = (update) => (document.startViewTransition && !reducedMotion()
+  ? document.startViewTransition(() => flushSync(update))
+  : update());
 
 export default function App() {
   const [session, setSession] = useState(loadSession);
@@ -19,14 +26,14 @@ export default function App() {
   };
 
   if (!session) {
-    if (!authMode) return <Landing onAuth={setAuthMode} />;
-    return <AuthPage key={authMode} initialMode={authMode} onBack={() => setAuthMode(null)} onLogin={(s) => { saveSession(s); setSession(s); }} />;
+    if (!authMode) return <Landing onAuth={(mode) => smoothly(() => setAuthMode(mode))} />;
+    return <AuthPage key={authMode} initialMode={authMode} onBack={() => smoothly(() => setAuthMode(null))} onLogin={(s) => { saveSession(s); smoothly(() => setSession(s)); }} />;
   }
 
-  const logout = () => { clearSession(); setSession(null); setPage('events'); setAuthMode(null); };
+  const logout = () => { clearSession(); smoothly(() => { setSession(null); setPage('events'); setAuthMode(null); }); };
   const tab = (id, label) => (
     <button
-      onClick={() => setPage(id)}
+      onClick={() => smoothly(() => setPage(id))}
       aria-current={page === id ? 'page' : undefined}
       className={`h-14 border-b-[3px] px-2 text-sm font-bold whitespace-nowrap transition sm:px-3 ${
         page === id ? 'border-rose-500 text-white' : 'border-transparent text-neutral-400 hover:text-white'
@@ -68,7 +75,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-md px-4 py-3 text-sm font-semibold text-white shadow-lg ${
+          className={`toast-in fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-md px-4 py-3 text-sm font-semibold text-white shadow-lg ${
             toast.kind === 'error' ? 'bg-rose-700' : 'bg-neutral-900'
           }`}
         >
