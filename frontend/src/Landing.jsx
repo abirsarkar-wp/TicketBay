@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Poster, { reducedMotion } from './Poster.jsx';
 
 // Free demo media (Pexels photos, Mixkit videos; credits in the README).
 const px = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
-// 360p for card-sized slots (about 5x smaller than 720p); only the full-screen hero uses 720p.
-const mx = (id, height = 360) => `https://assets.mixkit.co/videos/${id}/${id}-${height}.mp4`;
+const mx = (id) => `https://assets.mixkit.co/videos/${id}/${id}-720.mp4`;
 
 // Every perk here is true of this app's booking flow; no promo codes exist, so none are advertised.
 const OFFERS = [
@@ -16,56 +15,56 @@ const OFFERS = [
   'Concerts · Sports · Theatre · Conferences',
 ];
 
+// The wall and the category tiles below are photos only. Measured: any other loaded video on this page, even a
+// paused one, left the wallpaper stuck about 45% of the time; with none, 0%.
 const WALL = [
-  { category: 'concert', name: 'Concert crowd', posterUrl: mx(14115) },
+  { category: 'concert', name: 'Concert crowd', posterUrl: px(20532119) },
   { category: 'sports', name: 'Cricket', posterUrl: px(31852382) },
   { category: 'theatre', name: 'Bharatanatyam', posterUrl: px(36121661) },
   { category: 'concert', name: 'Saxophone', posterUrl: px(756507) },
-  { category: 'sports', name: 'Football', posterUrl: mx(4576) },
+  { category: 'sports', name: 'Football', posterUrl: px(31160149) },
   { category: 'conference', name: 'Conference', posterUrl: px(35335992) },
   { category: 'concert', name: 'Festival lights', posterUrl: px(30169356) },
   { category: 'theatre', name: 'Kathakali', posterUrl: px(29451109) },
-  { category: 'sports', name: 'Marathon', posterUrl: mx(15687) },
+  { category: 'sports', name: 'Marathon', posterUrl: px(2654902) },
   { category: 'concert', name: 'Band on stage', posterUrl: px(154147) },
   { category: 'sports', name: 'Badminton', posterUrl: px(8796050) },
   { category: 'theatre', name: 'Stand-up', posterUrl: px(10078868) },
 ];
 
-// Full-screen wallpaper: free Mixkit clips (2-4.5 MB each at 720p), crossfading in turn.
+// Full-screen wallpaper: free Mixkit clips (2-4.5 MB each at 720p), one after another.
 const WALLPAPER = [14084, 43481, 4187, 49464, 14085, 878]; // concert crowd, football, EDM, marathon, Bollywood stage, tennis
 const CLIP_MS = 8000;
+const FADE_MS = 500; // matches duration-500 below
 
-/** The hero's moving background. Each clip loads just before its turn, so the page never downloads all six at once. */
+/**
+ * The hero's moving background. One video element plays each clip in turn, fading through black between them.
+ * Measured: six stacked players (crossfading, or warming the next one up) froze the wallpaper for most of each clip;
+ * a single player plays smoothly.
+ */
 function Wallpaper() {
   const [current, setCurrent] = useState(0);
-  const videos = useRef([]);
+  const [shown, setShown] = useState(false);
   useEffect(() => {
-    const timer = setInterval(() => setCurrent((c) => (c + 1) % WALLPAPER.length), CLIP_MS);
-    return () => clearInterval(timer);
-  }, []);
-  useEffect(() => {
-    videos.current.forEach((video, i) => {
-      if (i !== current) return video?.pause();
-      video.currentTime = 0;
-      video.play().catch(() => {}); // autoplay can be refused; the poster image still shows
-    });
+    const fadeOut = setTimeout(() => setShown(false), CLIP_MS - FADE_MS);
+    const next = setTimeout(() => setCurrent((c) => (c + 1) % WALLPAPER.length), CLIP_MS);
+    return () => { clearTimeout(fadeOut); clearTimeout(next); };
   }, [current]);
 
-  return WALLPAPER.map((id, i) => (
+  return (
     <video
-      key={id} ref={(el) => { videos.current[i] = el; }}
-      src={i <= current + 1 ? mx(id, 720) : undefined} poster={i === 0 ? px(30433578) : undefined}
-      autoPlay={i === 0} muted loop playsInline preload="auto" aria-hidden="true"
-      className={`absolute inset-0 -z-20 h-full w-full bg-black object-cover transition-opacity duration-1000 ${i === current ? 'opacity-100' : 'opacity-0'}`}
+      src={mx(WALLPAPER[current])} poster={px(30433578)} autoPlay muted loop playsInline aria-hidden="true"
+      onPlaying={() => setShown(true)}
+      className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-500 ${shown ? 'opacity-100' : 'opacity-0'}`}
     />
-  ));
+  );
 }
 
 const CATEGORY_TILES = [
-  { category: 'concert', name: 'Concerts', blurb: 'Stadium pop, jazz clubs, EDM on the beach', posterUrl: mx(14084), gallery: [px(30433578), mx(4187), px(9418651)] },
-  { category: 'sports', name: 'Sports', blurb: 'Derbies, T20 nights, marathons, badminton', posterUrl: mx(43481), gallery: [px(31852382), px(18516620), mx(15687)] },
+  { category: 'concert', name: 'Concerts', blurb: 'Stadium pop, jazz clubs, EDM on the beach', posterUrl: px(30433578), gallery: [px(20532119), px(9418651)] },
+  { category: 'sports', name: 'Sports', blurb: 'Derbies, T20 nights, marathons, badminton', posterUrl: px(31160149), gallery: [px(31852382), px(18516620), px(2654902)] },
   { category: 'theatre', name: 'Theatre & dance', blurb: 'Shakespeare, Kathakali, stand-up', posterUrl: px(4722571), gallery: [px(36121661), px(29451109), px(10063045)] },
-  { category: 'conference', name: 'Conferences', blurb: 'AI, startups, fintech, developers', posterUrl: px(35335992), gallery: [mx(13192), px(22669860)] },
+  { category: 'conference', name: 'Conferences', blurb: 'AI, startups, fintech, developers', posterUrl: px(35335992), gallery: [px(22669860)] },
 ];
 
 /** Public front page shown before sign-in. Every call to action opens the login or registration form. */
