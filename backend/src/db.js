@@ -1,0 +1,55 @@
+import { DatabaseSync } from 'node:sqlite';
+
+/**
+ * Opens (or creates) the SQLite database at `path` and makes sure the schema exists.
+ * Columns are camelCase so rows can be returned by the API as they come out of SQLite.
+ */
+export function openDb(path) {
+  const db = new DatabaseSync(path);
+  db.exec(`
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS users (
+      id           INTEGER PRIMARY KEY,
+      name         TEXT NOT NULL,
+      email        TEXT NOT NULL UNIQUE,
+      passwordHash TEXT NOT NULL,
+      role         TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin'))
+    );
+
+    CREATE TABLE IF NOT EXISTS events (
+      id       INTEGER PRIMARY KEY,
+      code     TEXT NOT NULL UNIQUE,
+      name     TEXT NOT NULL,
+      venue    TEXT NOT NULL,
+      category TEXT NOT NULL,
+      startsAt TEXT NOT NULL, -- ISO-8601 UTC, so string comparison is chronological
+      price    REAL NOT NULL CHECK (price >= 0),
+      seats    INTEGER NOT NULL CHECK (seats >= 0)
+    );
+
+    CREATE TABLE IF NOT EXISTS bookings (
+      id         INTEGER PRIMARY KEY,
+      userId     INTEGER NOT NULL REFERENCES users(id),
+      eventId    INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      tickets    INTEGER NOT NULL CHECK (tickets >= 1),
+      totalPrice REAL NOT NULL,
+      bookedAt   TEXT NOT NULL,
+      status     TEXT NOT NULL CHECK (status IN ('confirmed', 'cancelled'))
+    );
+  `);
+  return db;
+}
+
+/** Runs `fn` inside a transaction: every write in it lands, or none does. */
+export function transaction(db, fn) {
+  db.exec('BEGIN');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
