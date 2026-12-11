@@ -5,7 +5,8 @@ import { reducedMotion } from './Poster.jsx';
 // most replays), except where noted. All are the uploaders' own videos and allow embedding.
 const CLIPS = [
   { id: 'Fpn1imb9qZg', title: 'Coldplay - A Sky Full Of Stars (Live at River Plate)', start: 165, end: 205 },
-  { id: 'IoI4ldRV4Ec', title: 'KKR need 21 runs off 6 balls: Rinku Singh, last over', start: 68, end: 113 }, // no replay data: the over's finish
+  // The whole video is that over (no replay data); it also starts in ~1 s here, mid-video seeks took 3-6 s.
+  { id: 'IoI4ldRV4Ec', title: 'KKR need 21 runs off 6 balls: Rinku Singh, last over', start: 0, end: 113 },
   { id: '28Lj4qt3lCc', title: 'The 1975 - About You (Live from Madison Square Garden)', start: 171, end: 211 },
   { id: '_KG3-eXb40M', title: 'Football in 4K: best of the match', start: 300, end: 340 }, // no replay data: a stretch mid-reel
   { id: 'KKnhgkmV7k8', title: 'Printing Engineering: stand-up comedy by Samay Raina', start: 16, end: 56 },
@@ -59,8 +60,11 @@ export default function VideoReel() {
         height: '100%',
         playerVars: { autoplay: still ? 0 : 1, mute: 1, start, end, playsinline: 1, rel: 0 },
         events: {
-          onReady: () => { ready.current = true; setPlayerVisible(true); },
-          onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) go.current(1); },
+          onReady: () => { ready.current = true; if (still) setPlayerVisible(true); },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) setPlayerVisible(true);
+            if (e.data === YT.PlayerState.ENDED) go.current(1);
+          },
           onError: () => go.current(1), // removed or blocked video: skip it
         },
       });
@@ -77,11 +81,18 @@ export default function VideoReel() {
     if (still) setPlayerVisible(true);
   }, [current, still]);
 
+  // The thumbnail stays up until the clip really plays, so a slow start never shows as a black box.
+  // If autoplay is refused it never plays: show the player anyway so its play button can be used.
+  useEffect(() => {
+    if (playerVisible) return;
+    const timer = setTimeout(() => setPlayerVisible(true), 10000);
+    return () => clearTimeout(timer);
+  }, [playerVisible, current]);
+
   const onSlid = () => {
     setAnimate(false);
     if (pos === count + 1) setPos(1);
     if (pos === 0) setPos(count);
-    setPlayerVisible(true);
   };
 
   const slides = [CLIPS[count - 1], ...CLIPS, CLIPS[0]];
@@ -100,6 +111,12 @@ export default function VideoReel() {
             <img key={i} src={`https://i.ytimg.com/vi/${clip.id}/hqdefault.jpg`} alt="" className="h-full w-full shrink-0 object-cover" />
           ))}
         </div>
+        {!playerVisible && !animate && (
+          <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white">
+            <span aria-hidden="true" className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white motion-reduce:animate-none" />
+            Loading…
+          </span>
+        )}
         <div ref={host} className={`absolute inset-0 transition-opacity duration-300 ${playerVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
       </div>
       <figcaption className="mt-3 flex items-center gap-3 text-sm text-neutral-300">
