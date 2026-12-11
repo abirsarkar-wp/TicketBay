@@ -1,12 +1,10 @@
 import Poster, { reducedMotion } from './Poster.jsx';
+import VideoReel from './VideoReel.jsx';
 
 // Free demo media (Pexels photos, Mixkit videos; credits in the README).
 const px = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
 // 360p for card-sized slots (about 5x smaller than 720p); only the full-screen hero uses 720p.
 const mx = (id, height = 360) => `https://assets.mixkit.co/videos/${id}/${id}-${height}.mp4`;
-
-// Coldplay's own upload; youtube-nocookie sets no tracking cookies until the visitor presses play.
-const FEATURED_VIDEO = { id: 'Fpn1imb9qZg', title: 'Coldplay - A Sky Full Of Stars (Live at River Plate)' };
 
 // Every perk here is true of this app's booking flow; no promo codes exist, so none are advertised.
 const OFFERS = [
@@ -61,7 +59,7 @@ export default function Landing({ onAuth }) {
           </nav>
         </header>
 
-        <div className="mx-auto grid w-full max-w-[96rem] flex-1 items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
+        <div className="mx-auto grid w-full max-w-[96rem] flex-1 grid-cols-1 items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <p className="mb-4 inline-block rounded-full bg-rose-600 px-3 py-1 text-xs font-black tracking-widest uppercase">Live across India</p>
             <h1 className="text-5xl leading-[0.95] font-black tracking-tight uppercase sm:text-7xl xl:text-8xl">
@@ -76,22 +74,7 @@ export default function Landing({ onAuth }) {
             </div>
           </div>
 
-          <figure>
-            <div className="aspect-video overflow-hidden rounded-lg bg-black shadow-2xl ring-1 ring-white/15">
-              <iframe
-                className="h-full w-full"
-                src={`https://www.youtube-nocookie.com/embed/${FEATURED_VIDEO.id}?autoplay=${still ? 0 : 1}&mute=1&loop=1&playlist=${FEATURED_VIDEO.id}&playsinline=1&rel=0`}
-                title={FEATURED_VIDEO.title}
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                referrerPolicy="strict-origin-when-cross-origin"
-                loading="lazy"
-              />
-            </div>
-            <figcaption className="mt-3 flex items-center gap-2 text-sm text-neutral-300">
-              <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-rose-500 motion-reduce:animate-none" />
-              Now playing: {FEATURED_VIDEO.title}
-            </figcaption>
-          </figure>
+          <VideoReel />
         </div>
       </section>
 
@@ -148,7 +131,7 @@ export default function Landing({ onAuth }) {
       </section>
 
       <footer className="mx-auto max-w-[96rem] px-4 py-8 text-xs text-neutral-500 sm:px-8">
-        Photos: Pexels · Videos: Mixkit · Featured performance embedded from Coldplay's YouTube channel. TicketBay is a demo app, not affiliated with any artist.
+        Photos: Pexels · Videos: Mixkit · Featured clips are embedded from each uploader's YouTube channel. TicketBay is a demo app, not affiliated with any artist.
       </footer>
     </div>
   );
