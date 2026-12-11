@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Poster, { reducedMotion } from './Poster.jsx';
+import VideoReel from './VideoReel.jsx';
 
 // Free demo media (Pexels photos, Mixkit videos; credits in the README).
 const px = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
@@ -90,8 +91,8 @@ export default function Landing({ onAuth }) {
           </nav>
         </header>
 
-        <div className="mx-auto flex w-full max-w-[96rem] flex-1 items-center px-4 py-10 sm:px-8">
-          <div className="max-w-3xl">
+        <div className="mx-auto grid w-full max-w-[96rem] flex-1 grid-cols-1 items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
+          <div>
             <p className="mb-4 inline-block rounded-full bg-rose-600 px-3 py-1 text-xs font-black tracking-widest uppercase">Live across India</p>
             <h1 className="text-5xl leading-[0.95] font-black tracking-tight uppercase sm:text-7xl xl:text-8xl">
               Live music.<br />Real moments.<br /><span className="text-rose-500">One tap away.</span>
@@ -103,6 +104,12 @@ export default function Landing({ onAuth }) {
               <button className="btn-primary px-6 py-3 text-base" onClick={() => onAuth('register')}>Get started, it's free</button>
               <button className="btn border border-white/40 px-6 py-3 text-base text-white hover:bg-white/10" onClick={() => onAuth('login')}>I have an account</button>
             </div>
+          </div>
+
+          <div>
+            <h2 className="mb-3 text-sm font-black tracking-widest text-rose-400 uppercase">Top live moments</h2>
+            <VideoReel />
+            <p className="mt-2 text-xs text-neutral-400">Played from the artists' channels on YouTube.</p>
           </div>
         </div>
       </section>
