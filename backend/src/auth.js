@@ -6,6 +6,8 @@ import { HttpError, isNonEmptyString } from './errors.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;
+export const MAX_FAILED_LOGINS = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 // Async scrypt runs on the thread pool; the sync version froze every other request for ~50 ms per login.
 const scryptAsync = promisify(scrypt);
@@ -29,6 +31,11 @@ const signToken = (user, secret) => jwt.sign(publicUser(user), secret, { expires
 export function authRoutes(db, secret) {
   const router = Router();
   const findByEmail = (email) => db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+
+  // Failed logins per address and email, so passwords cannot be guessed at full speed.
+  // Keyed by address too, so a stranger cannot lock a real user out of their own account.
+  // shortcut: counts live in memory, so they reset on restart and are not shared between servers; move them to the database or Redis when running more than one process.
+  const failedLogins = new Map();
 
   router.post('/register', async (req, res) => {
     const { name, email, password } = req.body ?? {};
@@ -54,11 +61,26 @@ export function authRoutes(db, secret) {
 
   router.post('/login', async (req, res) => {
     const { email, password } = req.body ?? {};
-    const user = typeof email === 'string' && findByEmail(email.trim().toLowerCase());
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const key = `${req.ip}|${normalizedEmail}`;
+    const now = Date.now();
+    let failures = failedLogins.get(key);
+    if (failures && failures.resetAt <= now) failures = undefined;
+    if (failures?.count >= MAX_FAILED_LOGINS) {
+      res.set('Retry-After', String(Math.ceil((failures.resetAt - now) / 1000)));
+      throw new HttpError(429, 'Too many failed logins. Try again in 15 minutes.');
+    }
+
+    const user = normalizedEmail && findByEmail(normalizedEmail);
     // Same message for unknown email and wrong password, so the API does not reveal which emails exist.
     if (!user || typeof password !== 'string' || !(await verifyPassword(password, user.passwordHash))) {
+      if (failedLogins.size > 10_000) {
+        for (const [k, v] of failedLogins) if (v.resetAt <= now) failedLogins.delete(k);
+      }
+      failedLogins.set(key, { count: (failures?.count ?? 0) + 1, resetAt: failures?.resetAt ?? now + LOGIN_WINDOW_MS });
       throw new HttpError(401, 'Invalid email or password');
     }
+    failedLogins.delete(key);
     res.json({ token: signToken(user, secret), user: publicUser(user) });
   });
 

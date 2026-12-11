@@ -96,12 +96,12 @@ All event and booking endpoints need `Authorization: Bearer <token>`. Errors com
 | Method | Path | Who | Notes |
 |--------|------|-----|-------|
 | POST | `/api/auth/register` | anyone | `{ name, email, password }` → `{ token, user }` (201) |
-| POST | `/api/auth/login` | anyone | `{ email, password }` → `{ token, user }` |
+| POST | `/api/auth/login` | anyone | `{ email, password }` → `{ token, user }`; 429 after 10 wrong passwords for one email from one address in 15 minutes |
 | GET | `/api/events` | user | upcoming events, soonest first |
 | GET | `/api/events/search` | user | query: `name`, `venue` (partial, case-insensitive), `category`, `from`, `to` (ISO dates), `minPrice`, `maxPrice`; all optional, combined with AND |
 | POST | `/api/events` | admin | `{ code, name, venue, category, startsAt, price, seats, posterUrl?, gallery? }` (201); 409 on duplicate code. `posterUrl` is optional and must be http(s); an `.mp4`/`.webm` URL shows as a muted looping video. `gallery` is an optional list of up to 10 more http(s) image/video URLs |
 | PUT | `/api/events/:id` | admin | any subset of the fields above; 409 on duplicate code |
-| DELETE | `/api/events/:id` | admin | 204; also deletes the event's bookings |
+| DELETE | `/api/events/:id` | admin | 204; 409 while any tickets are still booked, so customers never lose a booking record |
 | POST | `/api/events/:id/add-seats` | admin | `{ seats }`, whole number ≥ 1 |
 | POST | `/api/events/:id/book` | user | `{ tickets }`, whole number ≥ 1 and ≤ seats left (201) |
 | GET | `/api/bookings/me` | user | your bookings, newest first, with event name, venue and date |
@@ -138,21 +138,21 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 
 ## Test report
 
-98 API tests and 2 frontend tests (`npm test` in `frontend`, date-range handling), all passing. API coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
+102 API tests and 2 frontend tests (`npm test` in `frontend`, date-range handling), all passing. API coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
 
 ```
-ℹ tests 98
-ℹ pass 98
+ℹ tests 102
+ℹ pass 102
 ℹ fail 0
 ℹ file         | line % | branch % | funcs %
 ℹ  app.js      | 100.00 |    50.00 |   66.67
-ℹ  auth.js     | 100.00 |    97.62 |  100.00
+ℹ  auth.js     | 100.00 |    94.23 |  100.00
 ℹ  bookings.js | 100.00 |    96.43 |  100.00
 ℹ  db.js       |  96.83 |    83.33 |  100.00
 ℹ  errors.js   | 100.00 |   100.00 |  100.00
-ℹ  events.js   | 100.00 |    97.06 |  100.00
+ℹ  events.js   | 100.00 |    97.10 |  100.00
 ℹ  seed.js     |  96.25 |    85.71 |  100.00
-ℹ all files    |  98.96 |    94.41 |   98.11
+ℹ all files    |  99.02 |    93.60 |   98.11
 ```
 
 The frontend has two automated tests (the date-range query builder, run in the India time zone); the rest was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).

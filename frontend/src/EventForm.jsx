@@ -42,11 +42,13 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
 
   const submit = (e) => {
     e.preventDefault();
+    const { seats, ...rest } = form;
     act(() => onSave({
-      ...form,
+      ...rest,
       startsAt: new Date(form.startsAt).toISOString(),
       price: Number(form.price),
-      seats: Number(form.seats),
+      // Unchanged seats are left out: the count shown is from when the form opened, and bookings since then must not be undone.
+      ...(Number(seats) !== event.seats && { seats: Number(seats) }),
       posterUrl: form.posterUrl.trim() || null,
       gallery: galleryList,
     }));

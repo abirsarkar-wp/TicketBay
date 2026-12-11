@@ -2,7 +2,7 @@ import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { startServer } from './helpers.js';
-import { ensureAdmin, unsafeSecrets } from '../src/auth.js';
+import { ensureAdmin, MAX_FAILED_LOGINS, unsafeSecrets } from '../src/auth.js';
 
 describe('Auth', () => {
   let ctx;
@@ -82,6 +82,23 @@ describe('Auth', () => {
       const res = await login({ email: 'nobody@example.com', password: 'secret123' });
       assert.equal(res.status, 401);
       assert.match(res.body.error, /invalid email or password/i);
+    });
+
+    it('blocks an email with 429 after too many wrong passwords, even with the right one', async () => {
+      for (let i = 0; i < MAX_FAILED_LOGINS; i++) await login({ email: 'asha@example.com', password: 'wrong-password' });
+      const res = await login(validUser);
+      const other = await login({ email: 'nobody@example.com', password: 'secret123' });
+
+      assert.equal(res.status, 429);
+      assert.equal(other.status, 401); // other emails are not affected
+    });
+
+    it('forgets earlier wrong passwords after a successful login', async () => {
+      for (let i = 0; i < MAX_FAILED_LOGINS - 1; i++) await login({ email: 'asha@example.com', password: 'wrong-password' });
+      await login(validUser);
+      await login({ email: 'asha@example.com', password: 'wrong-password' });
+      const res = await login(validUser);
+      assert.equal(res.status, 200);
     });
   });
 

@@ -43,7 +43,8 @@ export default function VideoReel() {
     if (still) { setPos((p) => (p - 1 + step + count) % count + 1); return; }
     setPlayerVisible(false);
     setAnimate(true);
-    setPos((p) => p + step);
+    // Clamped to the slides that exist: a second click mid-slide must not run past the end copy.
+    setPos((p) => Math.min(Math.max(p + step, 0), count + 1));
   };
 
   useEffect(() => {

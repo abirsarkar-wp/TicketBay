@@ -100,13 +100,21 @@ describe('Bookings', () => {
   });
 
   describe('DELETE /api/events/:id with bookings', () => {
-    it('removes the event together with its bookings', async () => {
+    it('refuses with 409 while tickets are booked, and keeps the bookings', async () => {
       await book(2);
       const res = await ctx.api('DELETE', '/api/events/1', { token: admin });
       const mine = await ctx.api('GET', '/api/bookings/me', { token: user });
 
+      assert.equal(res.status, 409);
+      assert.match(res.body.error, /2 tickets are still booked/);
+      assert.equal(mine.body.length, 1);
+    });
+
+    it('deletes the event once every booking is cancelled', async () => {
+      await book(2);
+      await cancel(1);
+      const res = await ctx.api('DELETE', '/api/events/1', { token: admin });
       assert.equal(res.status, 204);
-      assert.deepEqual(mine.body, []);
     });
   });
 

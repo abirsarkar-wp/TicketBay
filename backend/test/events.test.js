@@ -207,6 +207,14 @@ describe('Events', () => {
       assert.match(res.body.error, /already exists/i);
     });
 
+    it('keeps seats booked since the form opened when the update leaves seats out', async () => {
+      await create(sampleEvent({ seats: 100 }));
+      await ctx.api('POST', '/api/events/1/book', { token: user, body: { tickets: 20 } });
+      const res = await ctx.api('PUT', '/api/events/1', { token: admin, body: { name: 'Rock Night (renamed)' } });
+
+      assert.equal(res.body.seats, 80);
+    });
+
     it('validates the merged event', async () => {
       await create(sampleEvent());
       const res = await ctx.api('PUT', '/api/events/1', { token: admin, body: { seats: -1 } });

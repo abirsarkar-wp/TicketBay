@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { loadSession, saveSession, clearSession } from './api.js';
 import AuthPage from './AuthPage.jsx';
 import Landing from './Landing.jsx';
@@ -11,9 +11,11 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [authMode, setAuthMode] = useState(null); // null shows the landing page; 'login' | 'register' the form
 
+  const toastTimer = useRef();
   const notify = (message, kind = 'success') => {
     setToast({ message, kind });
-    setTimeout(() => setToast(null), 3500);
+    clearTimeout(toastTimer.current); // an older message's timer must not close this one early
+    toastTimer.current = setTimeout(() => setToast(null), 3500);
   };
 
   if (!session) {

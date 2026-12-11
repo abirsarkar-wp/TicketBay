@@ -176,7 +176,7 @@ export default function EventsPage({ isAdmin, notify }) {
               isAdmin={isAdmin}
               onBook={() => setBooking(event)}
               onEdit={() => setEditing(event)}
-              onDelete={() => confirm(`Delete "${event.name}"? Its bookings are deleted too.`) && run(
+              onDelete={() => confirm(`Delete "${event.name}"? This cannot be undone.`) && run(
                 () => api(`/events/${event.id}`, { method: 'DELETE' }),
                 `Deleted ${event.name}`,
               )}
