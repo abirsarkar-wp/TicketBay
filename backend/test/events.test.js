@@ -64,6 +64,40 @@ describe('Events', () => {
       assert.equal(res.body.posterUrl, null);
     });
 
+    it('stores a gallery of extra image and video URLs, in order', async () => {
+      await create(sampleEvent());
+      const list = await ctx.api('GET', '/api/events', { token: user });
+      assert.deepEqual(list.body[0].gallery, sampleEvent().gallery);
+    });
+
+    it('defaults the gallery to an empty list', async () => {
+      const { gallery, ...withoutGallery } = sampleEvent();
+      const res = await create(withoutGallery);
+      assert.deepEqual(res.body.gallery, []);
+    });
+
+    for (const gallery of [
+      'https://images.example.com/a.jpg',
+      ['javascript:alert(1)'],
+      [42],
+      Array.from({ length: 11 }, (_, i) => `https://images.example.com/${i}.jpg`),
+    ]) {
+      it(`rejects gallery = ${JSON.stringify(gallery).slice(0, 40)} with 400`, async () => {
+        const res = await create(sampleEvent({ gallery }));
+        assert.equal(res.status, 400);
+        assert.match(res.body.error, /gallery/);
+      });
+    }
+
+    it('lets an update replace the gallery and keeps it when not sent', async () => {
+      await create(sampleEvent());
+      const replaced = await ctx.api('PUT', '/api/events/1', { token: admin, body: { gallery: ['https://images.example.com/new.jpg'] } });
+      const kept = await ctx.api('PUT', '/api/events/1', { token: admin, body: { name: 'Renamed' } });
+
+      assert.deepEqual(replaced.body.gallery, ['https://images.example.com/new.jpg']);
+      assert.deepEqual(kept.body.gallery, ['https://images.example.com/new.jpg']);
+    });
+
     for (const [field, value] of [
       ['code', ''],
       ['name', '   '],

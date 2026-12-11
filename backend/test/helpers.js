@@ -59,5 +59,6 @@ export const sampleEvent = (overrides = {}) => ({
   price: 49.99,
   seats: 100,
   posterUrl: 'https://images.example.com/rock-night.jpg',
+  gallery: ['https://images.example.com/rock-crowd.jpg', 'https://videos.example.com/rock-stage.mp4'],
   ...overrides,
 });
