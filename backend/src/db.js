@@ -40,6 +40,9 @@ export function openDb(path) {
       bookedAt   TEXT NOT NULL,
       status     TEXT NOT NULL CHECK (status IN ('confirmed', 'cancelled'))
     );
+    -- "My bookings" looks bookings up by user, and cancelling or deleting an event by event.
+    CREATE INDEX IF NOT EXISTS bookings_userId ON bookings(userId);
+    CREATE INDEX IF NOT EXISTS bookings_eventId ON bookings(eventId);
   `);
   // Databases created before posters, galleries and cancelling existed lack these columns.
   for (const [column, definition] of [['posterUrl', 'TEXT'], ['gallery', "TEXT NOT NULL DEFAULT '[]'"], ['status', "TEXT NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'cancelled'))"]]) {

@@ -88,7 +88,7 @@ cd backend
 npm test               # all API tests
 npm run test:coverage  # with a coverage table
 cd ../frontend
-npm test               # frontend tests (date ranges, admin form save data)
+npm test               # frontend tests (date ranges, admin form save data, categories match the API)
 ```
 
 ## API
@@ -141,7 +141,7 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 
 ## Test report
 
-110 API tests and 4 frontend tests (`npm test` in `frontend`: date-range handling, and the admin form leaving out unchanged seats), all passing. API coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
+110 API tests and 5 frontend tests (`npm test` in `frontend`: date-range handling, the admin form leaving out unchanged seats, and the category list matching the API's), all passing. API coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
 
 ```
 ℹ tests 110
@@ -158,7 +158,7 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 ℹ all files    |  99.06 |    94.22 |   98.18
 ```
 
-The frontend has four automated tests (the date-range query builder, run in the India time zone, and the admin form's save data, which must leave out seats the admin did not change); the rest was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).
+The frontend has five automated tests (the date-range query builder, run in the India time zone; the admin form's save data, which must leave out seats the admin did not change; and its category list, which must match the API's); the rest was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).
 
 ## Screenshots
 

@@ -3,7 +3,8 @@ process.env.TZ = 'Asia/Kolkata';
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { eventBody, toQuery } from '../src/api.js';
+import { CATEGORIES, eventBody, toQuery } from '../src/api.js';
+import { CATEGORIES as API_CATEGORIES } from '../../backend/src/events.js';
 
 describe('toQuery', () => {
   it('turns a local day into the whole day in UTC and skips empty filters', () => {
@@ -36,4 +37,9 @@ describe('eventBody', () => {
     assert.equal(body.posterUrl, null);
     assert.deepEqual(body.gallery, ['https://a.example/1.jpg', 'https://a.example/2.mp4']);
   });
+});
+
+it('lists the same categories as the API', () => {
+  // The frontend keeps its own copy for the filter chips and the admin form; the API rejects any other category.
+  assert.deepEqual(CATEGORIES, API_CATEGORIES);
 });
