@@ -13,6 +13,21 @@ export const isVideoUrl = (url) => /\.(mp4|webm)(\?|#|$)/i.test(url ?? '');
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const SLIDE_MS = 4000;
+// Safari has no requestIdleCallback; a short timeout is close enough there.
+const whenIdle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
+const cancelIdle = window.cancelIdleCallback ?? clearTimeout;
+
+/** Whether the element in `ref` is on screen or within 400px of it, kept up to date as the page scrolls. */
+function useNearScreen() {
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: '400px' });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, near];
+}
 
 /**
  * The event's poster. With a gallery it becomes a slideshow of the poster plus every gallery item,
@@ -20,17 +35,24 @@ const SLIDE_MS = 4000;
  */
 export default function Poster({ event, className = '', showName = true }) {
   const urls = [event.posterUrl, ...(event.gallery ?? [])].filter(Boolean);
-  if (urls.length < 2) return <Media url={urls[0]} event={event} showName={showName} active className={className} />;
-  return <Slideshow urls={urls} event={event} showName={showName} className={className} />;
+  // Off-screen posters download no video and run no slide timers: a page of 40 cards used to fetch 57 videos at once.
+  const [box, near] = useNearScreen();
+  return (
+    <div ref={box} className={`relative overflow-hidden ${className}`}>
+      {urls.length < 2
+        ? <Media url={urls[0]} event={event} showName={showName} active near={near} className="h-full w-full" />
+        : <Slideshow urls={urls} event={event} showName={showName} near={near} />}
+    </div>
+  );
 }
 
-function Slideshow({ urls, event, showName, className }) {
+function Slideshow({ urls, event, showName, near }) {
   // Slides are urls + a copy of the first; after sliding onto the copy we jump back to 0 unanimated.
   const [index, setIndex] = useState(0);
   const [animate, setAnimate] = useState(true);
 
   useEffect(() => {
-    if (reducedMotion()) return;
+    if (reducedMotion() || !near) return;
     let timer;
     // Random start so a grid of posters does not all slide at the same moment.
     const start = setTimeout(() => {
@@ -41,7 +63,7 @@ function Slideshow({ urls, event, showName, className }) {
       }, SLIDE_MS);
     }, Math.random() * SLIDE_MS);
     return () => { clearTimeout(start); clearInterval(timer); };
-  }, [urls.length]);
+  }, [urls.length, near]);
 
   const onTransitionEnd = () => {
     if (index === urls.length) {
@@ -52,14 +74,14 @@ function Slideshow({ urls, event, showName, className }) {
   const current = index % urls.length;
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <>
       <div
         className={`flex h-full ${animate ? 'transition-transform duration-700 ease-in-out' : ''}`}
         style={{ transform: `translateX(-${index * 100}%)` }}
         onTransitionEnd={onTransitionEnd}
       >
         {[...urls, urls[0]].map((url, i) => (
-          <Media key={i} url={url} event={event} showName={showName} active={i % urls.length === current}
+          <Media key={i} url={url} event={event} showName={showName} active={i % urls.length === current} near={near}
             className="h-full w-full shrink-0" />
         ))}
       </div>
@@ -68,33 +90,44 @@ function Slideshow({ urls, event, showName, className }) {
           <span key={i} className={`h-1.5 rounded-full shadow transition-all ${i === current ? 'w-4 bg-white' : 'w-1.5 bg-white/60'}`} />
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
 /** One image or muted looping video; videos play only while their slide is showing. Falls back to a flat poster. */
-function Media({ url, event, showName, active, className }) {
+function Media({ url, event, showName, active, near, className }) {
   const [failedUrl, setFailedUrl] = useState(null);
   const video = useRef(null);
   const isVideo = isVideoUrl(url);
+  // Videos near the screen load first, so they get the bandwidth. The rest warm up a few seconds later, spread out,
+  // because starting a video mid-scroll drops frames. Pausing is left to the browser, which already stops off-screen
+  // muted videos; pausing them here made scrolling stutter.
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (seen) return;
+    let idleId;
+    const timer = setTimeout(() => { idleId = whenIdle(() => setSeen(true)); }, near ? 0 : 3000 + Math.random() * 3000);
+    return () => { clearTimeout(timer); cancelIdle(idleId); };
+  }, [near, seen]);
+  const playing = active && !reducedMotion();
 
   useEffect(() => {
     if (!video.current) return;
-    if (active && !reducedMotion()) video.current.play().catch(() => {}); // autoplay can be refused; the first frame still shows
+    if (playing) video.current.play().catch(() => {}); // autoplay can be refused; the first frame still shows
     else video.current.pause();
-  }, [active, isVideo]);
+  }, [playing, seen, isVideo]);
 
   if (url && url !== failedUrl && isVideo) {
     return (
       // autoPlay covers the first showing (a play() call at mount gets refused); the effect handles later slides.
-      <video ref={video} src={url} aria-hidden="true" muted loop playsInline preload="metadata"
-        autoPlay={active && !reducedMotion()}
+      <video ref={video} src={seen ? url : undefined} aria-hidden="true" muted loop playsInline preload="metadata"
+        autoPlay={playing}
         onError={() => setFailedUrl(url)} className={`bg-neutral-900 object-cover ${className}`} />
     );
   }
   if (url && url !== failedUrl) {
     return (
-      <img src={url} alt="" loading="lazy" onError={() => setFailedUrl(url)}
+      <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailedUrl(url)}
         className={`bg-neutral-200 object-cover ${className}`} />
     );
   }
