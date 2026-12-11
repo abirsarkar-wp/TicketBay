@@ -1,6 +1,8 @@
 # TicketBay — Event Ticket Booking System
 
 A full-stack app for browsing and booking tickets to concerts, conferences, sports and theatre events.
+
+**Live demo:** https://ticketbay.event-booking-api.workers.dev (on Cloudflare's free plan; register any account to browse and book).
 Users register, log in, search events, book tickets and cancel bookings; admins manage events and seats.
 
 - **Backend:** Node.js + Express 5, SQLite through Node's built-in `node:sqlite`, JWT auth, `node:test` for tests.
