@@ -32,8 +32,8 @@ const WALL = [
   { category: 'theatre', name: 'Stand-up', posterUrl: px(10078868) },
 ];
 
-// Full-screen wallpaper: free Mixkit clips (2-4.5 MB each at 720p), one after another.
-const WALLPAPER = [14084, 43481, 4187, 49464, 14085, 878]; // concert crowd, football, EDM, marathon, Bollywood stage, tennis
+// Full-screen wallpaper: free Mixkit clips (2-10 MB each at 720p), one after another. Not 4187 (the DJ): its footage is sped up.
+const WALLPAPER = [14084, 43481, 24162, 49464, 14085, 878]; // concert crowd, football, singer on stage, marathon, Bollywood stage, tennis
 const CLIP_MS = 8000;
 const FADE_MS = 500; // matches duration-500 below
 
