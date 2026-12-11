@@ -38,7 +38,6 @@ export default function VideoReel() {
   const player = useRef(null);
   const ready = useRef(false);
   const go = useRef(null);
-  const figure = useRef(null);
 
   go.current = (step) => {
     if (still) { setPos((p) => (p - 1 + step + count) % count + 1); return; }
@@ -91,18 +90,6 @@ export default function VideoReel() {
     return () => clearTimeout(timer);
   }, [playerVisible, current]);
 
-  // Paused while scrolled out of view: a playing YouTube player made scrolling the rest of the page stutter.
-  useEffect(() => {
-    if (still) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!ready.current) return;
-      if (entry.isIntersecting) player.current.playVideo();
-      else player.current.pauseVideo();
-    });
-    observer.observe(figure.current);
-    return () => observer.disconnect();
-  }, [still]);
-
   const onSlid = () => {
     setAnimate(false);
     if (pos === count + 1) setPos(1);
@@ -112,7 +99,7 @@ export default function VideoReel() {
   const slides = [CLIPS[count - 1], ...CLIPS, CLIPS[0]];
 
   return (
-    <figure ref={figure} aria-roledescription="carousel" aria-label="Live event highlights">
+    <figure aria-roledescription="carousel" aria-label="Live event highlights">
       <div className="relative aspect-video overflow-hidden rounded-lg bg-black shadow-2xl ring-1 ring-white/15">
         {/* Thumbnails slide while the player is hidden, so the change reads as a slide to the next video. */}
         <div

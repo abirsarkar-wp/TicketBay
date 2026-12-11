@@ -3,7 +3,7 @@ import VideoReel from './VideoReel.jsx';
 
 // Free demo media (Pexels photos, Mixkit videos; credits in the README).
 const px = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
-// 360p for card-sized slots (about 5x smaller than 720p); only the full-screen hero uses 720p, and only on wider screens.
+// 360p for card-sized slots (about 5x smaller than 720p); only the full-screen hero uses 720p.
 const mx = (id, height = 360) => `https://assets.mixkit.co/videos/${id}/${id}-${height}.mp4`;
 
 // Every perk here is true of this app's booking flow; no promo codes exist, so none are advertised.
@@ -48,13 +48,7 @@ export default function Landing({ onAuth }) {
       <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
         {still
           ? <img src={px(30433578)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-          : (
-            // Phones get the 360p file (0.7 MB instead of 3.4 MB); the browser picks the first source whose media matches.
-            <video poster={px(30433578)} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full object-cover">
-              <source media="(min-width: 768px)" src={mx(14084, 720)} type="video/mp4" />
-              <source src={mx(14084)} type="video/mp4" />
-            </video>
-          )}
+          : <video src={mx(14084, 720)} poster={px(30433578)} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/85 to-black/40" />
 
         <header className="mx-auto flex w-full max-w-[96rem] items-center gap-3 px-4 py-4 sm:px-8">

@@ -14,42 +14,23 @@ export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)'
 
 const SLIDE_MS = 4000;
 
-/** Whether the element in `ref` is on screen or within 400px of it, kept up to date as the page scrolls. */
-function useNearScreen() {
-  const ref = useRef(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: '400px' });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, near];
-}
-
 /**
  * The event's poster. With a gallery it becomes a slideshow of the poster plus every gallery item,
  * sliding in an endless loop. Decorative: the event name is always printed next to it.
  */
 export default function Poster({ event, className = '', showName = true }) {
   const urls = [event.posterUrl, ...(event.gallery ?? [])].filter(Boolean);
-  // Off-screen posters run no slide timers.
-  const [box, near] = useNearScreen();
-  return (
-    <div ref={box} className={`relative overflow-hidden ${className}`}>
-      {urls.length < 2
-        ? <Media url={urls[0]} event={event} showName={showName} active className="h-full w-full" />
-        : <Slideshow urls={urls} event={event} showName={showName} near={near} />}
-    </div>
-  );
+  if (urls.length < 2) return <Media url={urls[0]} event={event} showName={showName} active className={className} />;
+  return <Slideshow urls={urls} event={event} showName={showName} className={className} />;
 }
 
-function Slideshow({ urls, event, showName, near }) {
+function Slideshow({ urls, event, showName, className }) {
   // Slides are urls + a copy of the first; after sliding onto the copy we jump back to 0 unanimated.
   const [index, setIndex] = useState(0);
   const [animate, setAnimate] = useState(true);
 
   useEffect(() => {
-    if (reducedMotion() || !near) return;
+    if (reducedMotion()) return;
     let timer;
     // Random start so a grid of posters does not all slide at the same moment.
     const start = setTimeout(() => {
@@ -60,7 +41,7 @@ function Slideshow({ urls, event, showName, near }) {
       }, SLIDE_MS);
     }, Math.random() * SLIDE_MS);
     return () => { clearTimeout(start); clearInterval(timer); };
-  }, [urls.length, near]);
+  }, [urls.length]);
 
   const onTransitionEnd = () => {
     if (index === urls.length) {
@@ -71,7 +52,7 @@ function Slideshow({ urls, event, showName, near }) {
   const current = index % urls.length;
 
   return (
-    <>
+    <div className={`relative overflow-hidden ${className}`}>
       <div
         className={`flex h-full ${animate ? 'transition-transform duration-700 ease-in-out' : ''}`}
         style={{ transform: `translateX(-${index * 100}%)` }}
@@ -87,7 +68,7 @@ function Slideshow({ urls, event, showName, near }) {
           <span key={i} className={`h-1.5 rounded-full shadow transition-all ${i === current ? 'w-4 bg-white' : 'w-1.5 bg-white/60'}`} />
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -96,27 +77,24 @@ function Media({ url, event, showName, active, className }) {
   const [failedUrl, setFailedUrl] = useState(null);
   const video = useRef(null);
   const isVideo = isVideoUrl(url);
-  // Every video loads straight away, so it is ready before it is scrolled to. Pausing off-screen ones is left to
-  // the browser, which already stops off-screen muted videos; pausing them here made scrolling stutter.
-  const playing = active && !reducedMotion();
 
   useEffect(() => {
     if (!video.current) return;
-    if (playing) video.current.play().catch(() => {}); // autoplay can be refused; the first frame still shows
+    if (active && !reducedMotion()) video.current.play().catch(() => {}); // autoplay can be refused; the first frame still shows
     else video.current.pause();
-  }, [playing, isVideo]);
+  }, [active, isVideo]);
 
   if (url && url !== failedUrl && isVideo) {
     return (
       // autoPlay covers the first showing (a play() call at mount gets refused); the effect handles later slides.
       <video ref={video} src={url} aria-hidden="true" muted loop playsInline preload="metadata"
-        autoPlay={playing}
+        autoPlay={active && !reducedMotion()}
         onError={() => setFailedUrl(url)} className={`bg-neutral-900 object-cover ${className}`} />
     );
   }
   if (url && url !== failedUrl) {
     return (
-      <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailedUrl(url)}
+      <img src={url} alt="" loading="lazy" onError={() => setFailedUrl(url)}
         className={`bg-neutral-900 object-cover ${className}`} />
     );
   }
