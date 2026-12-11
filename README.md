@@ -66,6 +66,8 @@ npm start
 
 The SQLite database file (`events.db` by default) is created on first start.
 
+Optional demo data: `npm run seed` adds 39 upcoming events in 22 cities across India (concerts, theatre, sports and conferences), each with photos and videos. Dates are counted from today, so they are always upcoming. Running it again skips events that already exist.
+
 ### 2. Frontend (http://localhost:5173)
 
 In a second terminal:
@@ -134,11 +136,11 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 
 ## Test report
 
-90 API tests, all passing. Coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
+91 API tests, all passing. Coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
 
 ```
-ℹ tests 90
-ℹ pass 90
+ℹ tests 91
+ℹ pass 91
 ℹ fail 0
 ℹ file         | line % | branch % | funcs %
 ℹ  app.js      | 100.00 |    50.00 |   66.67
@@ -147,7 +149,8 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 ℹ  db.js       |  92.06 |    66.67 |  100.00
 ℹ  errors.js   | 100.00 |   100.00 |  100.00
 ℹ  events.js   | 100.00 |    97.06 |  100.00
-ℹ all files    |  98.70 |    93.84 |   97.92
+ℹ  seed.js     |  96.20 |    85.71 |  100.00
+ℹ all files    |  98.28 |    93.46 |   98.08
 ```
 
 The frontend has no automated tests; it was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).
@@ -162,7 +165,7 @@ The frontend has no automated tests; it was checked by hand in the browser (logi
 
 <img src="docs/screenshots/mobile.jpg" alt="Mobile layout" width="300">
 
-Demo media: photos from [Pexels](https://www.pexels.com/license/) and videos from [Mixkit](https://mixkit.co/license/), both free to use. They are linked, not stored in this repository; set them on events through the admin form.
+Demo media: photos from [Pexels](https://www.pexels.com/license/) and videos from [Mixkit](https://mixkit.co/license/), both free to use. They are linked, not stored in this repository; `npm run seed` sets them on the demo events, or set your own through the admin form.
 
 ## Development history (TDD)
 
