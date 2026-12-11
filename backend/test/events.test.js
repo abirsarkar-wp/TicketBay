@@ -19,7 +19,7 @@ describe('Events', () => {
       const res = await create(event);
 
       assert.equal(res.status, 201);
-      assert.deepEqual(res.body, { id: 1, ...event });
+      assert.deepEqual(res.body, { id: 1, ...event, status: 'scheduled' });
     });
 
     it('forbids regular users with 403', async () => {
@@ -189,7 +189,7 @@ describe('Events', () => {
       const res = await ctx.api('PUT', '/api/events/1', { token: admin, body: { name: 'Rock Night II', price: 60 } });
 
       assert.equal(res.status, 200);
-      assert.deepEqual(res.body, { id: 1, ...sampleEvent(), name: 'Rock Night II', price: 60, startsAt: res.body.startsAt });
+      assert.deepEqual(res.body, { id: 1, ...sampleEvent(), name: 'Rock Night II', price: 60, startsAt: res.body.startsAt, status: 'scheduled' });
     });
 
     it('lets an event keep its own code', async () => {

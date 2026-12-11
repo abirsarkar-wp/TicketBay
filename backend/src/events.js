@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAdmin } from './auth.js';
+import { transaction } from './db.js';
 import { HttpError, isNonEmptyString } from './errors.js';
 
 export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
@@ -79,12 +80,13 @@ export function eventRoutes(db) {
   };
 
   router.get('/', (req, res) => {
-    res.json(db.prepare('SELECT * FROM events WHERE startsAt > ? ORDER BY startsAt').all(new Date().toISOString()).map(toEvent));
+    res.json(db.prepare("SELECT * FROM events WHERE startsAt > ? AND status = 'scheduled' ORDER BY startsAt").all(new Date().toISOString()).map(toEvent));
   });
 
   router.get('/search', (req, res) => {
     // Each filter is optional; present ones are ANDed together.
     const filters = [
+      ['status = ?', 'scheduled'], // cancelled events are never offered
       ['instr(lower(name), lower(?)) > 0', queryValue(req.query, 'name', asText)],
       ['instr(lower(venue), lower(?)) > 0', queryValue(req.query, 'venue', asText)],
       ['category = ?', queryValue(req.query, 'category', asText)],
@@ -94,7 +96,7 @@ export function eventRoutes(db) {
       ['price <= ?', queryValue(req.query, 'maxPrice', asNumber)],
     ].filter(([, value]) => value !== undefined);
 
-    const where = filters.length ? `WHERE ${filters.map(([sql]) => sql).join(' AND ')}` : '';
+    const where = `WHERE ${filters.map(([sql]) => sql).join(' AND ')}`;
     const params = filters.map(([, value]) => value);
     res.json(db.prepare(`SELECT * FROM events ${where} ORDER BY startsAt`).all(...params).map(toEvent));
   });
@@ -126,9 +128,21 @@ export function eventRoutes(db) {
     const event = findEvent(req.params.id);
     // Deleting would erase customers' bookings with it (ON DELETE CASCADE), leaving them no record of their tickets.
     const { booked } = db.prepare("SELECT COALESCE(SUM(tickets), 0) AS booked FROM bookings WHERE eventId = ? AND status = 'confirmed'").get(event.id);
-    if (booked > 0) throw new HttpError(409, `${booked} ticket${booked === 1 ? ' is' : 's are'} still booked for this event, so it cannot be deleted`);
+    if (booked > 0) throw new HttpError(409, `${booked} ticket${booked === 1 ? ' is' : 's are'} still booked for this event, so it cannot be deleted. Cancel the event instead.`);
     db.prepare('DELETE FROM events WHERE id = ?').run(event.id);
     res.status(204).end();
+  });
+
+  // Cancels the event and every booking on it at once. The event row stays (hidden and closed for booking),
+  // so customers still see their cancelled tickets in My bookings.
+  router.post('/:id/cancel', requireAdmin, (req, res) => {
+    const event = findEvent(req.params.id);
+    if (event.status === 'cancelled') throw new HttpError(409, 'This event is already cancelled');
+    const cancelledBookings = transaction(db, () => {
+      db.prepare("UPDATE events SET status = 'cancelled' WHERE id = ?").run(event.id);
+      return Number(db.prepare("UPDATE bookings SET status = 'cancelled' WHERE eventId = ? AND status = 'confirmed'").run(event.id).changes);
+    });
+    res.json({ event: findEvent(event.id), cancelledBookings });
   });
 
   router.post('/:id/add-seats', requireAdmin, (req, res) => {

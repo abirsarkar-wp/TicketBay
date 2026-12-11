@@ -10,9 +10,9 @@ const toLocalInput = (iso) => {
 
 /**
  * Create/edit dialog for admins; when editing it also offers Add seats.
- * `onSave` and `onAddSeats` resolve to true on success, which closes the dialog.
+ * `onSave`, `onAddSeats` and `onCancelEvent` resolve to true on success, which closes the dialog.
  */
-export default function EventForm({ event, onClose, onSave, onAddSeats }) {
+export default function EventForm({ event, onClose, onSave, onAddSeats, onCancelEvent }) {
   const dialog = useRef(null);
   const [busy, setBusy] = useState(false);
   const [seatsToAdd, setSeatsToAdd] = useState(50);
@@ -124,6 +124,9 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
           </div>
           <button className="btn-ghost" disabled={busy}>Add seats</button>
           <p className="text-xs text-neutral-400">Adds to the {event.seats} seats left now.</p>
+          <button type="button" className="btn-danger sm:ml-auto" disabled={busy} onClick={() => act(onCancelEvent)}>
+            Cancel event
+          </button>
         </form>
       )}
     </dialog>

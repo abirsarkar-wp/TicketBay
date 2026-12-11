@@ -118,6 +118,44 @@ describe('Bookings', () => {
     });
   });
 
+  describe('POST /api/events/:id/cancel', () => {
+    const cancelEvent = (token = admin, id = 1) => ctx.api('POST', `/api/events/${id}/cancel`, { token });
+
+    it('cancels every confirmed booking and keeps them in each customer\'s list', async () => {
+      await book(2);
+      await book(3, { token: otherUser });
+      const res = await cancelEvent();
+      const mine = await ctx.api('GET', '/api/bookings/me', { token: user });
+
+      assert.equal(res.status, 200);
+      assert.equal(res.body.cancelledBookings, 2);
+      assert.equal(res.body.event.status, 'cancelled');
+      assert.deepEqual(mine.body.map((b) => [b.status, b.eventStatus]), [['cancelled', 'cancelled']]);
+    });
+
+    it('hides the event from the list and search, and refuses new bookings', async () => {
+      await cancelEvent();
+      const list = await ctx.api('GET', '/api/events', { token: user });
+      const search = await ctx.api('GET', '/api/events/search?name=rock', { token: user });
+      const booking = await book(1);
+
+      assert.deepEqual(list.body, []);
+      assert.deepEqual(search.body, []);
+      assert.equal(booking.status, 400);
+      assert.match(booking.body.error, /cancelled/i);
+    });
+
+    it('refuses to cancel the same event twice with 409', async () => {
+      await cancelEvent();
+      assert.equal((await cancelEvent()).status, 409);
+    });
+
+    it('returns 404 for an unknown event and 403 for regular users', async () => {
+      assert.equal((await cancelEvent(admin, 99)).status, 404);
+      assert.equal((await cancelEvent(user)).status, 403);
+    });
+  });
+
   describe('POST /api/bookings/:id/cancel', () => {
     it('marks the booking cancelled and returns its tickets to the event', async () => {
       await book(4);

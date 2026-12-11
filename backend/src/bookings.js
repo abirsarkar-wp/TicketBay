@@ -15,6 +15,7 @@ export function bookingRoutes(db) {
   router.post('/events/:id/book', (req, res) => {
     const event = db.prepare('SELECT * FROM events WHERE id = ?').get(req.params.id);
     if (!event) throw new HttpError(404, 'Event not found');
+    if (event.status === 'cancelled') throw new HttpError(400, 'This event has been cancelled');
     if (hasStarted(event)) throw new HttpError(400, 'This event has already started and can no longer be booked');
 
     const { tickets } = req.body ?? {};
@@ -33,7 +34,7 @@ export function bookingRoutes(db) {
 
   router.get('/bookings/me', (req, res) => {
     res.json(db.prepare(`
-      SELECT b.*, e.name AS eventName, e.venue, e.category, e.startsAt, e.posterUrl
+      SELECT b.*, e.name AS eventName, e.venue, e.category, e.startsAt, e.posterUrl, e.status AS eventStatus
       FROM bookings b JOIN events e ON e.id = b.eventId
       WHERE b.userId = ?
       ORDER BY b.bookedAt DESC, b.id DESC

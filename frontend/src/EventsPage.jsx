@@ -52,10 +52,11 @@ export default function EventsPage({ isAdmin, notify }) {
   const update = (field) => (e) => setFilters({ ...filters, [field]: e.target.value });
 
   // Runs an API action, reports the outcome, and refreshes the list. Returns whether it worked.
+  // The success message can be a function of the API's reply.
   const run = async (action, successMessage) => {
     try {
-      await action();
-      notify(successMessage);
+      const result = await action();
+      notify(typeof successMessage === 'function' ? successMessage(result) : successMessage);
       await load();
       return true;
     } catch (err) {
@@ -210,6 +211,13 @@ export default function EventsPage({ isAdmin, notify }) {
             () => api(`/events/${editing.id}/add-seats`, { method: 'POST', body: { seats } }),
             `Added ${seats} seats to ${editing.name}`,
           )}
+          onCancelEvent={async () => {
+            if (!confirm(`Cancel "${editing.name}"? Every ticket is cancelled, customers see it in My bookings, and the event is taken off sale. This cannot be undone.`)) return false;
+            return run(
+              () => api(`/events/${editing.id}/cancel`, { method: 'POST' }),
+              ({ cancelledBookings: n }) => `Cancelled ${editing.name} and ${n} booking${n === 1 ? '' : 's'}`,
+            );
+          }}
         />
       )}
     </div>

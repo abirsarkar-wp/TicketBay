@@ -51,7 +51,7 @@ export default function BookingsPage({ notify }) {
                       cancelled ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-700 text-white'
                     }`}
                   >
-                    {b.status}
+                    {b.eventStatus === 'cancelled' ? 'Event cancelled' : b.status}
                   </span>
                   <h2 className="line-clamp-2 text-lg leading-snug font-bold text-white">{b.eventName}</h2>
                   <p className="text-sm font-semibold text-neutral-200">{formatDate(b.startsAt)}</p>
