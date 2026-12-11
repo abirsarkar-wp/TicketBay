@@ -1,4 +1,3 @@
-import { openDb } from './db.js';
 import { validateEvent } from './events.js';
 
 // Demo media: free Pexels photos and Mixkit videos (credits in the README).
@@ -72,9 +71,4 @@ export function seed(db) {
     added += Number(insert.run({ ...event, gallery: JSON.stringify(event.gallery) }).changes);
   }
   return added;
-}
-
-if (import.meta.main) {
-  const { DB_PATH = 'events.db' } = process.env;
-  console.log(`Added ${seed(openDb(DB_PATH))} demo events to ${DB_PATH}.`);
 }

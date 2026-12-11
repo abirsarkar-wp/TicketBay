@@ -50,7 +50,7 @@ docs/             screenshots and test report
 
 ## Running locally
 
-Requirements: **Node.js 24.2 or newer** (the backend uses the built-in `node:sqlite` module, so no native database driver is needed, and the seed script uses `import.meta.main`, added in 24.2).
+Requirements: **Node.js 24.2 or newer** (the backend uses the built-in `node:sqlite` module, so no native database driver is needed).
 
 ### 1. Backend (http://localhost:4000)
 
