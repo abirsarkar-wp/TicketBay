@@ -7,3 +7,6 @@ coverage/
 .claude/
 .wrangler/
 .dev.vars
+
+# Large local video files never go to GitHub.
+*.mp4

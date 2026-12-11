@@ -38,9 +38,11 @@ export class Api extends DurableObject {
       this.problem = unsafeSecrets(env);
       if (this.problem) return;
       const db = createSchema(asDatabaseSync(ctx.storage));
+      // Checked before the admin is created: only a brand-new database gets the demo events. An admin who deleted
+      // every event must not see them come back when Cloudflare restarts this instance.
+      const fresh = !db.prepare('SELECT 1 FROM users').get();
       if (env.ADMIN_EMAIL && env.ADMIN_PASSWORD) await ensureAdmin(db, env.ADMIN_EMAIL, env.ADMIN_PASSWORD);
-      // A new deployment starts with the demo events, so there is something to book.
-      if (db.prepare('SELECT COUNT(*) AS n FROM events').get().n === 0) seed(db);
+      if (fresh) seed(db);
       const app = createApp({ db, jwtSecret: env.JWT_SECRET });
       app.set('trust proxy', 1); // req.ip comes from the X-Forwarded-For header the Worker below sets
       await new Promise((resolve) => { this.server = app.listen(0, resolve); });
