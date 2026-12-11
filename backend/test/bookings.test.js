@@ -98,6 +98,17 @@ describe('Bookings', () => {
     });
   });
 
+  describe('DELETE /api/events/:id with bookings', () => {
+    it('removes the event together with its bookings', async () => {
+      await book(2);
+      const res = await ctx.api('DELETE', '/api/events/1', { token: admin });
+      const mine = await ctx.api('GET', '/api/bookings/me', { token: user });
+
+      assert.equal(res.status, 204);
+      assert.deepEqual(mine.body, []);
+    });
+  });
+
   describe('POST /api/bookings/:id/cancel', () => {
     it('marks the booking cancelled and returns its tickets to the event', async () => {
       await book(4);
