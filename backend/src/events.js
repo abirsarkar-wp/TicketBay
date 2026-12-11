@@ -25,6 +25,10 @@ function validateEvent(event) {
   if (posterUrl !== null && !isHttpUrl(posterUrl)) {
     throw new HttpError(400, 'posterUrl must be an http(s) image or video URL');
   }
+  const gallery = event.gallery ?? [];
+  if (!Array.isArray(gallery) || gallery.length > MAX_GALLERY || !gallery.every(isHttpUrl)) {
+    throw new HttpError(400, `gallery must be a list of up to ${MAX_GALLERY} http(s) image or video URLs`);
+  }
   return {
     code: event.code.trim(),
     name: event.name.trim(),
@@ -34,8 +38,15 @@ function validateEvent(event) {
     price: event.price,
     seats: event.seats,
     posterUrl,
+    gallery,
   };
 }
+
+const MAX_GALLERY = 10;
+
+// SQLite has no array type: the gallery is stored as JSON text and parsed on the way out.
+const toEvent = (row) => ({ ...row, gallery: JSON.parse(row.gallery) });
+const toRow = (event) => ({ ...event, gallery: JSON.stringify(event.gallery) });
 
 // Only http(s), so a stored URL can never become a javascript: link in the browser.
 const isHttpUrl = (value) => typeof value === 'string' && /^https?:$/.test(URL.parse(value)?.protocol);
@@ -59,7 +70,7 @@ export function eventRoutes(db) {
   const findEvent = (id) => {
     const event = db.prepare('SELECT * FROM events WHERE id = ?').get(id);
     if (!event) throw new HttpError(404, 'Event not found');
-    return event;
+    return toEvent(event);
   };
 
   const assertCodeIsFree = (code, ownId = null) => {
@@ -68,7 +79,7 @@ export function eventRoutes(db) {
   };
 
   router.get('/', (req, res) => {
-    res.json(db.prepare('SELECT * FROM events WHERE startsAt > ? ORDER BY startsAt').all(new Date().toISOString()));
+    res.json(db.prepare('SELECT * FROM events WHERE startsAt > ? ORDER BY startsAt').all(new Date().toISOString()).map(toEvent));
   });
 
   router.get('/search', (req, res) => {
@@ -85,16 +96,16 @@ export function eventRoutes(db) {
 
     const where = filters.length ? `WHERE ${filters.map(([sql]) => sql).join(' AND ')}` : '';
     const params = filters.map(([, value]) => value);
-    res.json(db.prepare(`SELECT * FROM events ${where} ORDER BY startsAt`).all(...params));
+    res.json(db.prepare(`SELECT * FROM events ${where} ORDER BY startsAt`).all(...params).map(toEvent));
   });
 
   router.post('/', requireAdmin, (req, res) => {
     const event = validateEvent(req.body ?? {});
     assertCodeIsFree(event.code);
     const { lastInsertRowid } = db.prepare(`
-      INSERT INTO events (code, name, venue, category, startsAt, price, seats, posterUrl)
-      VALUES (:code, :name, :venue, :category, :startsAt, :price, :seats, :posterUrl)
-    `).run(event);
+      INSERT INTO events (code, name, venue, category, startsAt, price, seats, posterUrl, gallery)
+      VALUES (:code, :name, :venue, :category, :startsAt, :price, :seats, :posterUrl, :gallery)
+    `).run(toRow(event));
     res.status(201).json(findEvent(lastInsertRowid));
   });
 
@@ -104,9 +115,10 @@ export function eventRoutes(db) {
     assertCodeIsFree(event.code, existing.id);
     db.prepare(`
       UPDATE events SET code = :code, name = :name, venue = :venue, category = :category,
-        startsAt = :startsAt, price = :price, seats = :seats, posterUrl = :posterUrl
+        startsAt = :startsAt, price = :price, seats = :seats, posterUrl = :posterUrl,
+        gallery = :gallery
       WHERE id = :id
-    `).run({ ...event, id: existing.id });
+    `).run({ ...toRow(event), id: existing.id });
     res.json(findEvent(existing.id));
   });
 

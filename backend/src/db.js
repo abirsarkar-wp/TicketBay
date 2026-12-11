@@ -26,7 +26,8 @@ export function openDb(path) {
       startsAt TEXT NOT NULL, -- ISO-8601 UTC, so string comparison is chronological
       price    REAL NOT NULL CHECK (price >= 0),
       seats    INTEGER NOT NULL CHECK (seats >= 0),
-      posterUrl TEXT
+      posterUrl TEXT,
+      gallery  TEXT NOT NULL DEFAULT '[]' -- JSON array of extra image/video URLs
     );
 
     CREATE TABLE IF NOT EXISTS bookings (
@@ -39,9 +40,11 @@ export function openDb(path) {
       status     TEXT NOT NULL CHECK (status IN ('confirmed', 'cancelled'))
     );
   `);
-  // Databases created before posters existed lack the column.
-  if (!db.prepare('SELECT 1 FROM pragma_table_info(?) WHERE name = ?').get('events', 'posterUrl')) {
-    db.exec('ALTER TABLE events ADD COLUMN posterUrl TEXT');
+  // Databases created before posters and galleries existed lack these columns.
+  for (const [column, definition] of [['posterUrl', 'TEXT'], ['gallery', "TEXT NOT NULL DEFAULT '[]'"]]) {
+    if (!db.prepare('SELECT 1 FROM pragma_table_info(?) WHERE name = ?').get('events', column)) {
+      db.exec(`ALTER TABLE events ADD COLUMN ${column} ${definition}`);
+    }
   }
   return db;
 }
