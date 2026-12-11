@@ -1,107 +1,53 @@
-import { useState } from 'react';
-import { formatDate, formatPrice, hasStarted } from './api.js';
+import { formatPrice, formatShowtime, hasStarted } from './api.js';
+import Poster, { categoryStyle } from './Poster.jsx';
 
-// Full class names so Tailwind can find them in the source.
-const CATEGORY_STYLES = {
-  concert: { band: 'from-fuchsia-500 to-pink-500', chip: 'bg-fuchsia-100 text-fuchsia-700', icon: '🎸' },
-  conference: { band: 'from-sky-500 to-cyan-500', chip: 'bg-sky-100 text-sky-700', icon: '🎤' },
-  sports: { band: 'from-emerald-500 to-lime-500', chip: 'bg-emerald-100 text-emerald-700', icon: '🏟️' },
-  theatre: { band: 'from-amber-500 to-orange-500', chip: 'bg-amber-100 text-amber-700', icon: '🎭' },
-};
+/** Availability label shown over the poster, or null when there is nothing to warn about. */
+export function availability(event) {
+  if (hasStarted(event)) return { label: 'Started', className: 'bg-neutral-900 text-white' };
+  if (event.seats === 0) return { label: 'Sold out', className: 'bg-rose-700 text-white' };
+  if (event.seats < 10) return { label: `Only ${event.seats} left`, className: 'bg-amber-400 text-neutral-900' };
+  return null;
+}
 
-/** One event: details, ticket picker with Book button, and admin actions. */
-export default function EventCard({ event, isAdmin, onBook, onAddSeats, onEdit, onDelete }) {
-  const [tickets, setTickets] = useState(1);
-  const [seatsToAdd, setSeatsToAdd] = useState(10);
-  const [busy, setBusy] = useState(false);
-  const style = CATEGORY_STYLES[event.category] ?? CATEGORY_STYLES.concert;
-  const started = hasStarted(event);
-  const soldOut = event.seats === 0;
-  const canBook = !started && !soldOut;
-  const ticketsValid = Number.isInteger(tickets) && tickets >= 1 && tickets <= event.seats;
-
-  const act = async (fn) => { setBusy(true); await fn(); setBusy(false); };
+/** Poster card for the grid: scan the poster, title, showtime and price, then Book. */
+export default function EventCard({ event, isAdmin, onBook, onEdit, onDelete }) {
+  const status = availability(event);
+  const canBook = !hasStarted(event) && event.seats > 0;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-      <div className={`flex h-20 items-center justify-between bg-gradient-to-r ${style.band} px-5`}>
-        <span className="text-4xl" aria-hidden="true">{style.icon}</span>
-        {started ? (
-          <span className="rounded-full bg-slate-900/70 px-3 py-1 text-xs font-bold text-white">STARTED</span>
-        ) : soldOut ? (
-          <span className="rounded-full bg-rose-600 px-3 py-1 text-xs font-bold text-white">SOLD OUT</span>
-        ) : null}
+    <article className="flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-neutral-200 transition hover:shadow-lg">
+      <div className="relative">
+        <Poster event={event} className="aspect-[2/3] w-full" />
+        {status && (
+          <span className={`absolute top-2 right-2 rounded px-2 py-1 text-xs font-black uppercase ${status.className}`}>
+            {status.label}
+          </span>
+        )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex items-center gap-2 text-xs">
-          <span className={`rounded-full px-2 py-0.5 font-semibold capitalize ${style.chip}`}>{event.category}</span>
-          <span className="font-mono text-slate-400">{event.code}</span>
-        </div>
-        <h2 className="text-lg leading-tight font-bold text-slate-900">{event.name}</h2>
-        <dl className="space-y-1 text-sm text-slate-600">
-          <div><dt className="sr-only">Venue</dt><dd>📍 {event.venue}</dd></div>
-          <div><dt className="sr-only">Date</dt><dd>🗓️ {formatDate(event.startsAt)}</dd></div>
-          <div>
-            <dt className="sr-only">Seats available</dt>
-            <dd className={event.seats < 10 && !soldOut ? 'font-semibold text-amber-600' : ''}>
-              💺 {event.seats} seat{event.seats === 1 ? '' : 's'} left
-            </dd>
-          </div>
-        </dl>
+      <div className="flex flex-1 flex-col gap-0.5 p-3">
+        <p className={`text-xs font-black tracking-wide uppercase ${categoryStyle(event.category).text}`}>{event.category}</p>
+        <h3 className="line-clamp-2 leading-snug font-bold text-neutral-900">{event.name}</h3>
+        <p className="text-sm font-semibold text-neutral-800">{formatShowtime(event.startsAt)}</p>
+        <p className="truncate text-sm text-neutral-600">{event.venue}</p>
 
-        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4">
-          <span className="text-xl font-black text-indigo-700">{formatPrice(event.price)}</span>
-          <div className="flex items-center gap-2">
-            <label className="sr-only" htmlFor={`tickets-${event.id}`}>Number of tickets for {event.name}</label>
-            <input
-              id={`tickets-${event.id}`}
-              type="number"
-              min="1"
-              max={event.seats}
-              step="1"
-              value={Number.isNaN(tickets) ? '' : tickets}
-              onChange={(e) => setTickets(e.target.valueAsNumber)}
-              disabled={!canBook}
-              className="input w-16 text-center"
-            />
-            <button
-              className="btn-primary"
-              disabled={!canBook || !ticketsValid || busy}
-              onClick={() => act(async () => { if (await onBook(tickets)) setTickets(1); })}
-              title={started ? 'This event has already started' : soldOut ? 'Sold out' : undefined}
-            >
-              Book
-            </button>
-          </div>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <span className="text-base font-black text-neutral-900">{formatPrice(event.price)}</span>
+          <button
+            className="btn-primary px-3 py-1.5"
+            disabled={!canBook}
+            onClick={onBook}
+            aria-label={canBook ? `Book ${event.name}` : `${event.name}: ${status.label}`}
+          >
+            {canBook ? 'Book' : status.label}
+          </button>
         </div>
-        {canBook && tickets > 1 && ticketsValid && (
-          <p className="-mt-1 text-right text-xs text-slate-500">Total {formatPrice(Math.round(event.price * tickets * 100) / 100)}</p>
-        )}
 
         {isAdmin && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3">
-            <button className="btn-ghost px-3 py-1.5" onClick={onEdit}>Edit</button>
-            <button className="btn-danger px-3 py-1.5" onClick={onDelete}>Delete</button>
-            <div className="ml-auto flex items-center gap-1">
-              <label className="sr-only" htmlFor={`seats-${event.id}`}>Seats to add to {event.name}</label>
-              <input
-                id={`seats-${event.id}`}
-                type="number"
-                min="1"
-                step="1"
-                value={Number.isNaN(seatsToAdd) ? '' : seatsToAdd}
-                onChange={(e) => setSeatsToAdd(e.target.valueAsNumber)}
-                className="input w-16 px-2 py-1.5 text-center"
-              />
-              <button
-                className="btn-ghost px-3 py-1.5"
-                disabled={!Number.isInteger(seatsToAdd) || seatsToAdd < 1 || busy}
-                onClick={() => act(() => onAddSeats(seatsToAdd))}
-              >
-                + Seats
-              </button>
-            </div>
+          <div className="mt-3 flex items-center gap-2 border-t border-neutral-200 pt-3 text-xs">
+            <span className="mr-auto font-mono text-neutral-500">{event.code}</span>
+            <button className="font-bold text-neutral-800 hover:underline" onClick={onEdit}>Edit</button>
+            <button className="font-bold text-rose-700 hover:underline" onClick={onDelete}>Delete</button>
           </div>
         )}
       </div>

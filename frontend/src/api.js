@@ -34,5 +34,13 @@ export const hasStarted = (event) => new Date(event.startsAt) <= new Date();
 export const formatDate = (iso) =>
   new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
+/** "Sat, 14 Dec · 5:00 pm" — the compact form used on cards. */
+export const formatShowtime = (iso) =>
+  new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+    .format(new Date(iso));
+
 export const formatPrice = (amount) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
+
+// Same rounding as the API, so the total shown is the total charged.
+export const totalPrice = (price, tickets) => Math.round(price * tickets * 100) / 100;

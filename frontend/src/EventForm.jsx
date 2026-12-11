@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from './api.js';
+import Poster from './Poster.jsx';
 
 /** ISO (UTC) → value for <input type="datetime-local"> in the browser's time zone. */
 const toLocalInput = (iso) => {
@@ -7,10 +8,14 @@ const toLocalInput = (iso) => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
 
-/** Create/edit modal for admins. A native <dialog> gives focus trapping and Escape-to-close for free. */
-export default function EventForm({ event, onClose, onSave }) {
+/**
+ * Create/edit dialog for admins; when editing it also offers Add seats.
+ * `onSave` and `onAddSeats` resolve to true on success, which closes the dialog.
+ */
+export default function EventForm({ event, onClose, onSave, onAddSeats }) {
   const dialog = useRef(null);
   const [busy, setBusy] = useState(false);
+  const [seatsToAdd, setSeatsToAdd] = useState(50);
   const [form, setForm] = useState({
     code: event.code ?? '',
     name: event.name ?? '',
@@ -19,22 +24,29 @@ export default function EventForm({ event, onClose, onSave }) {
     startsAt: event.startsAt ? toLocalInput(event.startsAt) : '',
     price: event.price ?? '',
     seats: event.seats ?? '',
+    posterUrl: event.posterUrl ?? '',
   });
 
   useEffect(() => { dialog.current.showModal(); }, []);
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
-  async function submit(e) {
-    e.preventDefault();
+  async function act(request) {
     setBusy(true);
-    await onSave({
+    const ok = await request();
+    setBusy(false);
+    if (ok) dialog.current.close();
+  }
+
+  const submit = (e) => {
+    e.preventDefault();
+    act(() => onSave({
       ...form,
       startsAt: new Date(form.startsAt).toISOString(),
       price: Number(form.price),
       seats: Number(form.seats),
-    });
-    setBusy(false);
-  }
+      posterUrl: form.posterUrl.trim() || null,
+    }));
+  };
 
   const field = (id, label, props) => (
     <div>
@@ -48,33 +60,60 @@ export default function EventForm({ event, onClose, onSave }) {
       ref={dialog}
       onClose={onClose}
       aria-labelledby="event-form-title"
-      className="m-auto w-full max-w-lg rounded-2xl bg-white p-0 shadow-2xl"
+      className="m-auto w-full max-w-2xl rounded-lg bg-white p-0 shadow-2xl"
     >
       <form onSubmit={submit} className="space-y-4 p-6">
-        <h2 id="event-form-title" className="text-xl font-black text-slate-900">
+        <h2 id="event-form-title" className="text-xl font-black text-neutral-900">
           {event.id ? 'Edit event' : 'New event'}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {field('code', 'Event code', { placeholder: 'ROCK-2027' })}
-          <div>
-            <label className="label" htmlFor="ev-category">Category</label>
-            <select id="ev-category" className="input capitalize" value={form.category} onChange={update('category')}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+        <div className="flex gap-5">
+          <Poster event={{ ...form, posterUrl: form.posterUrl.trim() }} className="hidden aspect-[2/3] w-32 shrink-0 rounded-md sm:flex" />
+          <div className="grid flex-1 gap-4 sm:grid-cols-2">
+            {field('code', 'Event code', { placeholder: 'ROCK-2027' })}
+            <div>
+              <label className="label" htmlFor="ev-category">Category</label>
+              <select id="ev-category" className="input capitalize" value={form.category} onChange={update('category')}>
+                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="sm:col-span-2">{field('name', 'Name')}</div>
+            <div className="sm:col-span-2">{field('venue', 'Venue')}</div>
+            <div className="sm:col-span-2">
+              {field('posterUrl', 'Poster image URL (optional)', { type: 'url', required: false, placeholder: 'https://…' })}
+            </div>
+            <div className="sm:col-span-2">{field('startsAt', 'Date & time', { type: 'datetime-local' })}</div>
+            {field('price', 'Ticket price (₹)', { type: 'number', min: 0, step: '0.01' })}
+            {field('seats', 'Seats available', { type: 'number', min: 0, step: 1 })}
           </div>
-        </div>
-        {field('name', 'Name')}
-        {field('venue', 'Venue')}
-        {field('startsAt', 'Date & time', { type: 'datetime-local' })}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {field('price', 'Ticket price (₹)', { type: 'number', min: 0, step: '0.01' })}
-          {field('seats', 'Seats available', { type: 'number', min: 0, step: 1 })}
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" className="btn-ghost" onClick={() => dialog.current.close()}>Cancel</button>
           <button className="btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save event'}</button>
         </div>
       </form>
+
+      {event.id && (
+        <form
+          onSubmit={(e) => { e.preventDefault(); act(() => onAddSeats(seatsToAdd)); }}
+          className="flex flex-wrap items-end gap-3 border-t border-neutral-200 bg-neutral-100 px-6 py-4"
+        >
+          <div>
+            <label className="label" htmlFor="ev-add-seats">Add seats</label>
+            <input
+              id="ev-add-seats"
+              type="number"
+              min="1"
+              step="1"
+              required
+              className="input w-28"
+              value={Number.isNaN(seatsToAdd) ? '' : seatsToAdd}
+              onChange={(e) => setSeatsToAdd(e.target.valueAsNumber)}
+            />
+          </div>
+          <button className="btn-ghost" disabled={busy}>Add seats</button>
+          <p className="text-xs text-neutral-600">Adds to the {event.seats} seats left now.</p>
+        </form>
+      )}
     </dialog>
   );
 }

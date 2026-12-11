@@ -26,13 +26,13 @@ export default function AuthPage({ onLogin }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-neutral-900 p-4">
       <div className="w-full max-w-md">
-        <h1 className="mb-2 text-center text-4xl font-black text-white">🎟️ TicketBay</h1>
-        <p className="mb-8 text-center text-indigo-100">Concerts, conferences, sports and theatre — book in seconds.</p>
+        <h1 className="mb-2 text-center text-4xl font-black text-white"><span className="text-rose-500">Ticket</span>Bay</h1>
+        <p className="mb-8 text-center text-neutral-300">Concerts, conferences, sports and theatre — book in seconds.</p>
 
-        <form onSubmit={submit} className="space-y-4 rounded-2xl bg-white p-8 shadow-2xl">
-          <div className="grid grid-cols-2 rounded-lg bg-slate-100 p-1" role="tablist">
+        <form onSubmit={submit} className="space-y-4 rounded-lg bg-white p-8 shadow-xl">
+          <div className="grid grid-cols-2 border-b border-neutral-200" role="tablist">
             {['login', 'register'].map((m) => (
               <button
                 key={m}
@@ -40,8 +40,8 @@ export default function AuthPage({ onLogin }) {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => { setMode(m); setError(''); }}
-                className={`rounded-md py-2 text-sm font-semibold capitalize transition ${
-                  mode === m ? 'bg-white text-indigo-700 shadow' : 'text-slate-500'
+                className={`-mb-px border-b-[3px] py-2.5 text-sm font-bold transition ${
+                  mode === m ? 'border-rose-600 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'
                 }`}
               >
                 {m === 'login' ? 'Log in' : 'Register'}
@@ -73,7 +73,7 @@ export default function AuthPage({ onLogin }) {
             />
           </div>
 
-          {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+          {error && <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">{error}</p>}
 
           <button className="btn-primary w-full py-2.5" disabled={busy}>
             {busy ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'}
