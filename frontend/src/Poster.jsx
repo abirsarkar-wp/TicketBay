@@ -9,14 +9,31 @@ export const CATEGORY_STYLES = {
 };
 export const categoryStyle = (category) => CATEGORY_STYLES[category] ?? CATEGORY_STYLES.concert;
 
+export const isVideoUrl = (url) => /\.(mp4|webm)(\?|#|$)/i.test(url ?? '');
+
 /**
- * The event's poster image, or a flat category-coloured poster when there is none or it fails to load.
- * Decorative (alt=""): the event name is always printed next to it.
+ * The event's poster: an image, a muted looping video (.mp4/.webm), or a flat category-coloured
+ * poster when there is none or it fails to load. Decorative: the event name is always printed next to it.
  */
 export default function Poster({ event, className = '', showName = true }) {
   const [failedUrl, setFailedUrl] = useState(null);
   const style = categoryStyle(event.category);
 
+  if (isVideoUrl(event.posterUrl) && event.posterUrl !== failedUrl) {
+    return (
+      <video
+        src={event.posterUrl}
+        aria-hidden="true"
+        muted
+        loop
+        playsInline
+        autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches}
+        preload="metadata"
+        onError={() => setFailedUrl(event.posterUrl)}
+        className={`bg-neutral-900 object-cover ${className}`}
+      />
+    );
+  }
   if (event.posterUrl && event.posterUrl !== failedUrl) {
     return (
       <img

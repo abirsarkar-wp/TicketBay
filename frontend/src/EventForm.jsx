@@ -79,7 +79,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
             <div className="sm:col-span-2">{field('name', 'Name')}</div>
             <div className="sm:col-span-2">{field('venue', 'Venue')}</div>
             <div className="sm:col-span-2">
-              {field('posterUrl', 'Poster image URL (optional)', { type: 'url', required: false, placeholder: 'https://…' })}
+              {field('posterUrl', 'Poster image or video URL (optional)', { type: 'url', required: false, placeholder: 'https://… (.jpg, .png, .mp4, .webm)' })}
             </div>
             <div className="sm:col-span-2">{field('startsAt', 'Date & time', { type: 'datetime-local' })}</div>
             {field('price', 'Ticket price (₹)', { type: 'number', min: 0, step: '0.01' })}

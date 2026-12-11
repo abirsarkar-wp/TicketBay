@@ -97,7 +97,7 @@ All event and booking endpoints need `Authorization: Bearer <token>`. Errors com
 | POST | `/api/auth/login` | anyone | `{ email, password }` → `{ token, user }` |
 | GET | `/api/events` | user | upcoming events, soonest first |
 | GET | `/api/events/search` | user | query: `name`, `venue` (partial, case-insensitive), `category`, `from`, `to` (ISO dates), `minPrice`, `maxPrice`; all optional, combined with AND |
-| POST | `/api/events` | admin | `{ code, name, venue, category, startsAt, price, seats, posterUrl? }` (201); 409 on duplicate code. `posterUrl` is optional and must be http(s) |
+| POST | `/api/events` | admin | `{ code, name, venue, category, startsAt, price, seats, posterUrl? }` (201); 409 on duplicate code. `posterUrl` is optional and must be http(s); an `.mp4`/`.webm` URL shows as a muted looping video |
 | PUT | `/api/events/:id` | admin | any subset of the fields above; 409 on duplicate code |
 | DELETE | `/api/events/:id` | admin | 204; also deletes the event's bookings |
 | POST | `/api/events/:id/add-seats` | admin | `{ seats }`, whole number ≥ 1 |
@@ -124,6 +124,8 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 - **Posters first.** Events show as 2:3 poster cards in a 2–5 column grid. Events without a poster get a flat, category-coloured one with the event name, so the grid never has holes.
 - **Scan order on each card:** category, title, showtime, venue, price, then the Book button. "Only N left", "Sold out" and "Started" badges sit on the poster; the button itself says why booking is unavailable.
 - **Fast filtering.** Category and date chips ("Today", "Next 7 days", …) apply at once; venue, price and custom dates sit under "More filters".
+- **Auto-sliding "Happening soon" carousel.** Advances one card every 5 s and loops; holds still while hovered or focused, has a pause button, and starts paused when "reduce motion" is on.
+- **Video posters.** A poster URL ending in `.mp4` or `.webm` plays as a muted, looping video (paused under "reduce motion").
 - **Two-step booking.** Book opens a checkout dialog with a −/+ ticket stepper, the live total, and Confirm.
 - **Every screen size.** Checked at 320 px phones, landscape phones, tablets, laptops and 1920 px monitors: the grid goes from 2 to 6 columns and the carousel shows 1 to 4 cards. On phones, dialogs become bottom sheets with full-width buttons. Tap targets are at least 40 px (44 px on touch screens), inputs use 16 px text so iOS does not zoom in, carousel arrows are hidden on touch screens (swipe instead), and animations respect "reduce motion".
 - **Accessible by default.** Text and badges meet WCAG AA contrast, chips expose `aria-pressed`, dialogs are native `<dialog>` (focus trap, Escape to close), and the carousel scrolls by swipe, trackpad or its arrow buttons.
@@ -159,7 +161,7 @@ The frontend has no automated tests; it was checked by hand in the browser (logi
 
 <img src="docs/screenshots/mobile.jpg" alt="Mobile layout" width="300">
 
-Demo posters come from picsum.photos; the API stores any http(s) image URL.
+Demo media: photos from [Pexels](https://www.pexels.com/license/) and videos from [Mixkit](https://mixkit.co/license/), both free to use. They are linked, not stored in this repository; set them on events through the admin form.
 
 ## Development history (TDD)
 

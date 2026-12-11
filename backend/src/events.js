@@ -23,7 +23,7 @@ function validateEvent(event) {
   }
   const posterUrl = event.posterUrl === '' || event.posterUrl == null ? null : event.posterUrl;
   if (posterUrl !== null && !isHttpUrl(posterUrl)) {
-    throw new HttpError(400, 'posterUrl must be an http(s) image URL');
+    throw new HttpError(400, 'posterUrl must be an http(s) image or video URL');
   }
   return {
     code: event.code.trim(),
