@@ -25,6 +25,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
     price: event.price ?? '',
     seats: event.seats ?? '',
     posterUrl: event.posterUrl ?? '',
+    gallery: (event.gallery ?? []).join('\n'),
   });
 
   useEffect(() => { dialog.current.showModal(); }, []);
@@ -37,6 +38,8 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
     if (ok) dialog.current.close();
   }
 
+  const galleryList = form.gallery.split('\n').map((url) => url.trim()).filter(Boolean);
+
   const submit = (e) => {
     e.preventDefault();
     act(() => onSave({
@@ -45,6 +48,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
       price: Number(form.price),
       seats: Number(form.seats),
       posterUrl: form.posterUrl.trim() || null,
+      gallery: galleryList,
     }));
   };
 
@@ -67,7 +71,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
           {event.id ? 'Edit event' : 'New event'}
         </h2>
         <div className="flex gap-5">
-          <Poster event={{ ...form, posterUrl: form.posterUrl.trim() }} className="hidden aspect-[2/3] w-32 shrink-0 rounded-md sm:flex" />
+          <Poster event={{ ...form, posterUrl: form.posterUrl.trim(), gallery: galleryList }} className="hidden aspect-[2/3] w-32 shrink-0 rounded-md sm:flex" />
           <div className="grid flex-1 gap-4 sm:grid-cols-2">
             {field('code', 'Event code', { placeholder: 'ROCK-2027' })}
             <div>
@@ -80,6 +84,12 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
             <div className="sm:col-span-2">{field('venue', 'Venue')}</div>
             <div className="sm:col-span-2">
               {field('posterUrl', 'Poster image or video URL (optional)', { type: 'url', required: false, placeholder: 'https://… (.jpg, .png, .mp4, .webm)' })}
+            </div>
+            <div className="sm:col-span-2">
+              <label className="label" htmlFor="ev-gallery">More images or videos (optional, one URL per line, up to 10)</label>
+              <textarea id="ev-gallery" rows={3} className="input font-mono text-xs" value={form.gallery} onChange={update('gallery')}
+                placeholder={'https://…/crowd.jpg\nhttps://…/stage.mp4'} />
+              <p className="mt-1 text-xs text-neutral-500">They slide in a loop with the poster.</p>
             </div>
             <div className="sm:col-span-2">{field('startsAt', 'Date & time', { type: 'datetime-local' })}</div>
             {field('price', 'Ticket price (₹)', { type: 'number', min: 0, step: '0.01' })}

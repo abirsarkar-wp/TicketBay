@@ -97,7 +97,7 @@ All event and booking endpoints need `Authorization: Bearer <token>`. Errors com
 | POST | `/api/auth/login` | anyone | `{ email, password }` → `{ token, user }` |
 | GET | `/api/events` | user | upcoming events, soonest first |
 | GET | `/api/events/search` | user | query: `name`, `venue` (partial, case-insensitive), `category`, `from`, `to` (ISO dates), `minPrice`, `maxPrice`; all optional, combined with AND |
-| POST | `/api/events` | admin | `{ code, name, venue, category, startsAt, price, seats, posterUrl? }` (201); 409 on duplicate code. `posterUrl` is optional and must be http(s); an `.mp4`/`.webm` URL shows as a muted looping video |
+| POST | `/api/events` | admin | `{ code, name, venue, category, startsAt, price, seats, posterUrl?, gallery? }` (201); 409 on duplicate code. `posterUrl` is optional and must be http(s); an `.mp4`/`.webm` URL shows as a muted looping video. `gallery` is an optional list of up to 10 more http(s) image/video URLs |
 | PUT | `/api/events/:id` | admin | any subset of the fields above; 409 on duplicate code |
 | DELETE | `/api/events/:id` | admin | 204; also deletes the event's bookings |
 | POST | `/api/events/:id/add-seats` | admin | `{ seats }`, whole number ≥ 1 |
@@ -124,8 +124,9 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 - **Posters first.** Events show as 2:3 poster cards in a 2–5 column grid. Events without a poster get a flat, category-coloured one with the event name, so the grid never has holes.
 - **Scan order on each card:** category, title, showtime, venue, price, then the Book button. "Only N left", "Sold out" and "Started" badges sit on the poster; the button itself says why booking is unavailable.
 - **Fast filtering.** Category and date chips ("Today", "Next 7 days", …) apply at once; venue, price and custom dates sit under "More filters".
-- **Auto-sliding "Happening soon" carousel.** Advances one card every 5 s and loops; holds still while hovered or focused, has a pause button, and starts paused when "reduce motion" is on.
-- **Video posters.** A poster URL ending in `.mp4` or `.webm` plays as a muted, looping video (paused under "reduce motion").
+- **Endless "Happening soon" carousel.** Advances one card every 5 s and loops forever without rewinding (the cards are rendered twice and the view jumps back by one set, which looks identical). It holds still while hovered or focused.
+- **Sliding galleries.** Each event can have a gallery of extra photos and videos. Its poster then slides through the poster and every gallery item in a loop, in the grid, the carousel and the checkout, with dots showing the position. Videos are muted, loop, and play only while their slide is showing.
+- **Reduce motion.** With the system "reduce motion" setting on, nothing slides and videos stay paused.
 - **Two-step booking.** Book opens a checkout dialog with a −/+ ticket stepper, the live total, and Confirm.
 - **Every screen size.** Checked at 320 px phones, landscape phones, tablets, laptops and 1920 px monitors: the grid goes from 2 to 6 columns and the carousel shows 1 to 4 cards. On phones, dialogs become bottom sheets with full-width buttons. Tap targets are at least 40 px (44 px on touch screens), inputs use 16 px text so iOS does not zoom in, carousel arrows are hidden on touch screens (swipe instead), and animations respect "reduce motion".
 - **Accessible by default.** Text and badges meet WCAG AA contrast, chips expose `aria-pressed`, dialogs are native `<dialog>` (focus trap, Escape to close), and the carousel scrolls by swipe, trackpad or its arrow buttons.
@@ -133,20 +134,20 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 
 ## Test report
 
-83 API tests, all passing. Coverage: 99% of lines, 93% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
+90 API tests, all passing. Coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
 
 ```
-ℹ tests 83
-ℹ pass 83
+ℹ tests 90
+ℹ pass 90
 ℹ fail 0
 ℹ file         | line % | branch % | funcs %
 ℹ  app.js      | 100.00 |    50.00 |   66.67
 ℹ  auth.js     | 100.00 |    97.06 |  100.00
 ℹ  bookings.js | 100.00 |    96.43 |  100.00
-ℹ  db.js       |  91.67 |    60.00 |  100.00
+ℹ  db.js       |  92.06 |    66.67 |  100.00
 ℹ  errors.js   | 100.00 |   100.00 |  100.00
-ℹ  events.js   | 100.00 |    96.72 |  100.00
-ℹ all files    |  98.65 |    93.48 |   97.83
+ℹ  events.js   | 100.00 |    97.06 |  100.00
+ℹ all files    |  98.70 |    93.84 |   97.92
 ```
 
 The frontend has no automated tests; it was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).
