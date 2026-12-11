@@ -106,15 +106,18 @@ describe('Bookings', () => {
       const mine = await ctx.api('GET', '/api/bookings/me', { token: user });
 
       assert.equal(res.status, 409);
-      assert.match(res.body.error, /2 tickets are still booked/);
+      assert.match(res.body.error, /1 booking.*cancel the event instead/i);
       assert.equal(mine.body.length, 1);
     });
 
-    it('deletes the event once every booking is cancelled', async () => {
+    it('also refuses when the only bookings were cancelled, so their records stay', async () => {
       await book(2);
       await cancel(1);
       const res = await ctx.api('DELETE', '/api/events/1', { token: admin });
-      assert.equal(res.status, 204);
+      const mine = await ctx.api('GET', '/api/bookings/me', { token: user });
+
+      assert.equal(res.status, 409);
+      assert.deepEqual(mine.body.map((b) => b.status), ['cancelled']);
     });
   });
 

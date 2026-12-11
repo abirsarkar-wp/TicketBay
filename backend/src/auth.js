@@ -65,19 +65,23 @@ export function authRoutes(db, secret) {
     const key = `${req.ip}|${normalizedEmail}`;
     const now = Date.now();
     let failures = failedLogins.get(key);
-    if (failures && failures.resetAt <= now) failures = undefined;
-    if (failures?.count >= MAX_FAILED_LOGINS) {
+    if (!failures || failures.resetAt <= now) {
+      if (failedLogins.size > 10_000) {
+        for (const [k, v] of failedLogins) if (v.resetAt <= now) failedLogins.delete(k);
+      }
+      failures = { count: 0, resetAt: now + LOGIN_WINDOW_MS };
+      failedLogins.set(key, failures);
+    }
+    if (failures.count >= MAX_FAILED_LOGINS) {
       res.set('Retry-After', String(Math.ceil((failures.resetAt - now) / 1000)));
       throw new HttpError(429, 'Too many failed logins. Try again in 15 minutes.');
     }
+    // Counted as failed before the slow password check: requests sent at the same moment must not all read the old count.
+    failures.count++;
 
     const user = normalizedEmail && findByEmail(normalizedEmail);
     // Same message for unknown email and wrong password, so the API does not reveal which emails exist.
     if (!user || typeof password !== 'string' || !(await verifyPassword(password, user.passwordHash))) {
-      if (failedLogins.size > 10_000) {
-        for (const [k, v] of failedLogins) if (v.resetAt <= now) failedLogins.delete(k);
-      }
-      failedLogins.set(key, { count: (failures?.count ?? 0) + 1, resetAt: failures?.resetAt ?? now + LOGIN_WINDOW_MS });
       throw new HttpError(401, 'Invalid email or password');
     }
     failedLogins.delete(key);

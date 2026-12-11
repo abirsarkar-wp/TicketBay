@@ -93,6 +93,14 @@ describe('Auth', () => {
       assert.equal(other.status, 401); // other emails are not affected
     });
 
+    it('also blocks wrong passwords sent all at once', async () => {
+      const wave = await Promise.all(Array.from({ length: 30 }, () => login({ email: 'asha@example.com', password: 'wrong-password' })));
+      const res = await login(validUser);
+
+      assert.equal(wave.filter((r) => r.status === 401).length, MAX_FAILED_LOGINS);
+      assert.equal(res.status, 429);
+    });
+
     it('forgets earlier wrong passwords after a successful login', async () => {
       for (let i = 0; i < MAX_FAILED_LOGINS - 1; i++) await login({ email: 'asha@example.com', password: 'wrong-password' });
       await login(validUser);

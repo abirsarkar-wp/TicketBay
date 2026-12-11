@@ -126,9 +126,9 @@ export function eventRoutes(db) {
 
   router.delete('/:id', requireAdmin, (req, res) => {
     const event = findEvent(req.params.id);
-    // Deleting would erase customers' bookings with it (ON DELETE CASCADE), leaving them no record of their tickets.
-    const { booked } = db.prepare("SELECT COALESCE(SUM(tickets), 0) AS booked FROM bookings WHERE eventId = ? AND status = 'confirmed'").get(event.id);
-    if (booked > 0) throw new HttpError(409, `${booked} ticket${booked === 1 ? ' is' : 's are'} still booked for this event, so it cannot be deleted. Cancel the event instead.`);
+    // Deleting would erase customers' bookings with it (ON DELETE CASCADE), cancelled ones included, leaving them no record.
+    const { bookings } = db.prepare('SELECT COUNT(*) AS bookings FROM bookings WHERE eventId = ?').get(event.id);
+    if (bookings > 0) throw new HttpError(409, `This event has ${bookings} booking${bookings === 1 ? '' : 's'}, so deleting it would erase customers' records. Cancel the event instead.`);
     db.prepare('DELETE FROM events WHERE id = ?').run(event.id);
     res.status(204).end();
   });
