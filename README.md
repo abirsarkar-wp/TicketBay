@@ -122,6 +122,8 @@ All event and booking endpoints need `Authorization: Bearer <token>`. Errors com
 
 A flat, Material-inspired look built for scanning and fast booking, not visual effects:
 
+- **Landing page.** Signed-out visitors see a full-screen hero first, modelled on the dark concert landing pages popular on Dribbble: a looping crowd video behind a large uppercase headline, and a live performance (Coldplay, "A Sky Full Of Stars", Live at River Plate) in a normal YouTube player. The player is the privacy-enhanced youtube-nocookie one, muted, with its controls visible and nothing drawn over it. Below come a scrolling offers ticker, an endless wall of event photos and videos, category tiles that slide through their media, and a closing call to action. Every button opens the login or registration form; "Back to home" returns. Each perk in the offers ticker is true of the booking flow (no fees, free cancellation, price locked at booking); there are no promo codes, so none are advertised.
+
 - **Flat surfaces, one accent.** Near-black app bar, white cards with light elevation, a single rose accent for every primary action. No glass, blur or decorative gradients; the only gradient is the dark scrim that keeps text readable over carousel posters.
 - **Posters first.** Events show as 2:3 poster cards in a 2–5 column grid. Events without a poster get a flat, category-coloured one with the event name, so the grid never has holes.
 - **Scan order on each card:** category, title, showtime, venue, price, then the Book button. "Only N left", "Sold out" and "Started" badges sit on the poster; the button itself says why booking is unavailable.
@@ -156,6 +158,8 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 The frontend has no automated tests; it was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).
 
 ## Screenshots
+
+![Landing page](docs/screenshots/landing.jpg)
 
 | Poster grid | Checkout dialog |
 |---|---|

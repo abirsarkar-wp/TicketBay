@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { api } from './api.js';
 
 /** Login and registration in one card; a tab switches between them. */
-export default function AuthPage({ onLogin }) {
-  const [mode, setMode] = useState('login');
+export default function AuthPage({ initialMode = 'login', onLogin, onBack }) {
+  const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,8 +26,10 @@ export default function AuthPage({ onLogin }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-900 p-4">
+    <div className="relative isolate flex min-h-screen items-center justify-center bg-neutral-950 p-4">
+      <img src="https://images.pexels.com/photos/30433578/pexels-photo-30433578.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />
       <div className="w-full max-w-md">
+        <button onClick={onBack} className="btn mb-6 px-2 text-neutral-300 hover:bg-white/10 hover:text-white">← Back to home</button>
         <h1 className="mb-2 text-center text-4xl font-black text-white"><span className="text-rose-500">Ticket</span>Bay</h1>
         <p className="mb-8 text-center text-neutral-300">Concerts, conferences, sports and theatre — book in seconds.</p>
 

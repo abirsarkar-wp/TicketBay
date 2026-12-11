@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { loadSession, saveSession, clearSession } from './api.js';
 import AuthPage from './AuthPage.jsx';
+import Landing from './Landing.jsx';
 import EventsPage from './EventsPage.jsx';
 import BookingsPage from './BookingsPage.jsx';
 
@@ -8,6 +9,7 @@ export default function App() {
   const [session, setSession] = useState(loadSession);
   const [page, setPage] = useState('events');
   const [toast, setToast] = useState(null);
+  const [authMode, setAuthMode] = useState(null); // null shows the landing page; 'login' | 'register' the form
 
   const notify = (message, kind = 'success') => {
     setToast({ message, kind });
@@ -15,10 +17,11 @@ export default function App() {
   };
 
   if (!session) {
-    return <AuthPage onLogin={(s) => { saveSession(s); setSession(s); }} />;
+    if (!authMode) return <Landing onAuth={setAuthMode} />;
+    return <AuthPage key={authMode} initialMode={authMode} onBack={() => setAuthMode(null)} onLogin={(s) => { saveSession(s); setSession(s); }} />;
   }
 
-  const logout = () => { clearSession(); setSession(null); setPage('events'); };
+  const logout = () => { clearSession(); setSession(null); setPage('events'); setAuthMode(null); };
   const tab = (id, label) => (
     <button
       onClick={() => setPage(id)}
