@@ -90,7 +90,9 @@ export function unsafeSecrets({ JWT_SECRET, ADMIN_PASSWORD }) {
   if (!JWT_SECRET || JWT_SECRET.length < 32 || JWT_SECRET.startsWith('change-me')) {
     return 'JWT_SECRET must be your own random string of at least 32 characters (not the .env.example value).';
   }
-  if (ADMIN_PASSWORD?.startsWith('change-me')) return 'ADMIN_PASSWORD is still the .env.example value; choose your own.';
+  if (ADMIN_PASSWORD && (ADMIN_PASSWORD.length < MIN_PASSWORD_LENGTH || ADMIN_PASSWORD.startsWith('change-me'))) {
+    return `ADMIN_PASSWORD must be your own password of at least ${MIN_PASSWORD_LENGTH} characters (not the .env.example value).`;
+  }
   return null;
 }
 

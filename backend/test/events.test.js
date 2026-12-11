@@ -108,6 +108,7 @@ describe('Events', () => {
       ['price', '10'],
       ['seats', 2.5],
       ['seats', -3],
+      ['seats', 1e300],
     ]) {
       it(`rejects ${field} = ${JSON.stringify(value)} with 400`, async () => {
         const res = await create(sampleEvent({ [field]: value }));

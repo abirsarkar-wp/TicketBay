@@ -47,7 +47,7 @@ describe('Bookings', () => {
       assert.equal(seatsLeft(), 0);
     });
 
-    for (const tickets of [0, -1, 1.5, '2', null, undefined]) {
+    for (const tickets of [0, -1, 1.5, '2', null, undefined, 1e300]) {
       it(`rejects tickets = ${JSON.stringify(tickets)} with 400 and leaves seats unchanged`, async () => {
         const res = await book(tickets);
         assert.equal(res.status, 400);

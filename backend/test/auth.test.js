@@ -127,8 +127,10 @@ describe('startup secret check', () => {
       assert.match(unsafeSecrets({ JWT_SECRET }), /JWT_SECRET/);
     }
   });
-  it('rejects the example admin password', () => {
-    assert.match(unsafeSecrets({ JWT_SECRET: strong, ADMIN_PASSWORD: 'change-me' }), /ADMIN_PASSWORD/);
+  it('rejects the example admin password, or one shorter than users may pick', () => {
+    for (const ADMIN_PASSWORD of ['change-me', 'abc']) {
+      assert.match(unsafeSecrets({ JWT_SECRET: strong, ADMIN_PASSWORD }), /ADMIN_PASSWORD/);
+    }
   });
   it('accepts your own values, and no admin password at all', () => {
     assert.equal(unsafeSecrets({ JWT_SECRET: strong, ADMIN_PASSWORD: 'my-own-pass' }), null);

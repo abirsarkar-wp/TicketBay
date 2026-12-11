@@ -44,3 +44,15 @@ export const formatPrice = (amount) =>
 
 // Same rounding as the API, so the total shown is the total charged.
 export const totalPrice = (price, tickets) => Math.round(price * tickets * 100) / 100;
+
+/** Turns the filter form into search query params; date inputs cover the whole day. */
+export function toQuery(filters) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value === '') continue;
+    if (key === 'from') query.set(key, new Date(`${value}T00:00`).toISOString());
+    else if (key === 'to') query.set(key, new Date(`${value}T23:59:59.999`).toISOString());
+    else query.set(key, value);
+  }
+  return query.toString();
+}

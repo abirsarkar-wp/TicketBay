@@ -47,7 +47,7 @@ docs/             screenshots and test report
 
 ## Running locally
 
-Requirements: **Node.js 24 or newer** (the backend uses the built-in `node:sqlite` module, so no native database driver is needed).
+Requirements: **Node.js 24.2 or newer** (the backend uses the built-in `node:sqlite` module, so no native database driver is needed, and the seed script uses `import.meta.main`, added in 24.2).
 
 ### 1. Backend (http://localhost:4000)
 
@@ -138,24 +138,24 @@ A flat, Material-inspired look built for scanning and fast booking, not visual e
 
 ## Test report
 
-95 API tests, all passing. Coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
+98 API tests and 2 frontend tests (`npm test` in `frontend`, date-range handling), all passing. API coverage: 99% of lines, 94% of branches. Full output: [docs/test-report.txt](docs/test-report.txt).
 
 ```
-ℹ tests 95
-ℹ pass 95
+ℹ tests 98
+ℹ pass 98
 ℹ fail 0
 ℹ file         | line % | branch % | funcs %
 ℹ  app.js      | 100.00 |    50.00 |   66.67
-ℹ  auth.js     | 100.00 |    97.56 |  100.00
+ℹ  auth.js     | 100.00 |    97.62 |  100.00
 ℹ  bookings.js | 100.00 |    96.43 |  100.00
-ℹ  db.js       |  92.06 |    66.67 |  100.00
+ℹ  db.js       |  96.83 |    83.33 |  100.00
 ℹ  errors.js   | 100.00 |   100.00 |  100.00
 ℹ  events.js   | 100.00 |    97.06 |  100.00
 ℹ  seed.js     |  96.25 |    85.71 |  100.00
-ℹ all files    |  98.34 |    93.75 |   98.11
+ℹ all files    |  98.96 |    94.41 |   98.11
 ```
 
-The frontend has no automated tests; it was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).
+The frontend has two automated tests (the date-range query builder, run in the India time zone); the rest was checked by hand in the browser (login, booking through the checkout dialog, cancelling, adding seats, duplicate-code error, filter chips, sold-out card, mobile layout).
 
 ## Screenshots
 

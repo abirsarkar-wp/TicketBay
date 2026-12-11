@@ -18,7 +18,7 @@ export function validateEvent(event) {
   if (typeof event.price !== 'number' || !Number.isFinite(event.price) || event.price < 0) {
     throw new HttpError(400, 'price must be a number of at least 0');
   }
-  if (!Number.isInteger(event.seats) || event.seats < 0) {
+  if (!Number.isSafeInteger(event.seats) || event.seats < 0) {
     throw new HttpError(400, 'seats must be a whole number of at least 0');
   }
   const posterUrl = event.posterUrl === '' || event.posterUrl == null ? null : event.posterUrl;
@@ -130,7 +130,7 @@ export function eventRoutes(db) {
 
   router.post('/:id/add-seats', requireAdmin, (req, res) => {
     const { seats } = req.body ?? {};
-    if (!Number.isInteger(seats) || seats < 1) throw new HttpError(400, 'seats must be a whole number of at least 1');
+    if (!Number.isSafeInteger(seats) || seats < 1) throw new HttpError(400, 'seats must be a whole number of at least 1');
     const event = findEvent(req.params.id);
     db.prepare('UPDATE events SET seats = seats + ? WHERE id = ?').run(seats, event.id);
     res.json(findEvent(event.id));

@@ -18,7 +18,7 @@ export function bookingRoutes(db) {
     if (hasStarted(event)) throw new HttpError(400, 'This event has already started and can no longer be booked');
 
     const { tickets } = req.body ?? {};
-    if (!Number.isInteger(tickets) || tickets < 1) throw new HttpError(400, 'tickets must be a whole number of at least 1');
+    if (!Number.isSafeInteger(tickets) || tickets < 1) throw new HttpError(400, 'tickets must be a whole number of at least 1');
     if (tickets > event.seats) throw new HttpError(400, `Only ${event.seats} seats available`);
 
     const bookingId = transaction(db, () => {

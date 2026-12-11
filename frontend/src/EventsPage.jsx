@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { api, CATEGORIES, hasStarted } from './api.js';
+import { useEffect, useRef, useState } from 'react';
+import { api, CATEGORIES, hasStarted, toQuery } from './api.js';
 import BookingDialog from './BookingDialog.jsx';
 import Carousel from './Carousel.jsx';
 import EventCard from './EventCard.jsx';
@@ -16,18 +16,6 @@ const localDay = (offset = 0) => {
 // [label, last day offset]; null = no date filter.
 const DATE_CHIPS = [['Any date', null], ['Today', 0], ['Next 7 days', 6], ['Next 30 days', 29]];
 
-/** Turns the filter form into search query params; date inputs cover the whole day. */
-function toQuery(filters) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) {
-    if (value === '') continue;
-    if (key === 'from') query.set(key, new Date(`${value}T00:00`).toISOString());
-    else if (key === 'to') query.set(key, new Date(`${value}T23:59:59.999`).toISOString());
-    else query.set(key, value);
-  }
-  return query.toString();
-}
-
 /** Discovery page: featured carousel, quick filter chips, poster grid, booking and admin dialogs. */
 export default function EventsPage({ isAdmin, notify }) {
   const [events, setEvents] = useState(null);
@@ -37,11 +25,16 @@ export default function EventsPage({ isAdmin, notify }) {
 
   const isFiltered = Object.values(filters).some((v) => v !== '');
 
+  // Only the newest request may fill the grid: a slow reply to an older filter click must not overwrite it.
+  const latestLoad = useRef(0);
   async function load(active = filters) {
+    const id = ++latestLoad.current;
     try {
       const query = toQuery(active);
-      setEvents(await api(query ? `/events/search?${query}` : '/events'));
+      const found = await api(query ? `/events/search?${query}` : '/events');
+      if (id === latestLoad.current) setEvents(found);
     } catch (err) {
+      if (id !== latestLoad.current) return;
       notify(err.message, 'error');
       setEvents([]);
     }
