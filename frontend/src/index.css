@@ -1,32 +1,37 @@
 @import "tailwindcss";
 
+/* One dark, cinematic theme everywhere; native controls (date pickers, scrollbars) follow it. */
+:root {
+  color-scheme: dark;
+}
+
 /* Flat, Material-inspired building blocks: solid surfaces, one accent, high contrast. */
 /* 16px text on phones stops iOS Safari zooming in when an input gets focus. */
 @utility input {
-  @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-base sm:text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-rose-600 focus:ring-2 focus:ring-rose-600/20;
+  @apply w-full rounded-md border border-white/15 bg-neutral-950 px-3 py-2.5 text-base sm:text-sm text-white outline-none transition placeholder:text-neutral-500 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/30;
 }
 @utility label {
-  @apply mb-1 block text-xs font-bold tracking-wide text-neutral-600 uppercase;
+  @apply mb-1 block text-xs font-bold tracking-wide text-neutral-400 uppercase;
 }
 @utility btn {
-  @apply inline-flex min-h-10 items-center justify-center gap-1 rounded-md px-4 py-2 text-sm font-bold whitespace-nowrap transition motion-reduce:transition-none pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed;
+  @apply inline-flex min-h-10 items-center justify-center gap-1 rounded-md px-4 py-2 text-sm font-bold whitespace-nowrap transition motion-reduce:transition-none pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 focus-visible:outline-none disabled:cursor-not-allowed;
 }
 @utility btn-primary {
-  @apply btn bg-rose-600 text-white shadow-sm hover:bg-rose-700 disabled:bg-neutral-200 disabled:text-neutral-500 disabled:shadow-none;
+  @apply btn bg-rose-600 text-white shadow-sm hover:bg-rose-500 disabled:bg-neutral-800 disabled:text-neutral-400 disabled:shadow-none;
 }
 @utility btn-ghost {
-  @apply btn border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 disabled:opacity-50;
+  @apply btn border border-white/15 bg-neutral-900 text-neutral-100 hover:bg-neutral-800 disabled:opacity-50;
 }
 @utility btn-danger {
-  @apply btn border border-neutral-300 bg-white text-rose-700 hover:bg-rose-50;
+  @apply btn border border-white/15 bg-neutral-900 text-rose-400 hover:bg-rose-950;
 }
 /* Filter chip; aria-pressed marks the selected one for screen readers and styling alike. */
 @utility chip {
-  @apply inline-flex min-h-10 shrink-0 items-center rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:outline-none aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white;
+  @apply inline-flex min-h-10 shrink-0 items-center rounded-full border border-white/15 bg-neutral-900 px-4 py-1.5 text-sm font-semibold text-neutral-300 transition hover:bg-neutral-800 hover:text-white focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none aria-pressed:border-rose-600 aria-pressed:bg-rose-600 aria-pressed:text-white;
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(0 0 0 / 0.8);
 }
 
 /* Endless ticker / poster wall: the content is rendered twice, so sliding by half loops seamlessly. */

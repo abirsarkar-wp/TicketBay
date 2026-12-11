@@ -4,6 +4,7 @@ import BookingDialog from './BookingDialog.jsx';
 import Carousel from './Carousel.jsx';
 import EventCard from './EventCard.jsx';
 import EventForm from './EventForm.jsx';
+import { isVideoUrl } from './Poster.jsx';
 
 const NO_FILTERS = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
 
@@ -65,11 +66,18 @@ export default function EventsPage({ isAdmin, notify }) {
 
   const featured = isFiltered || !events ? [] : events.filter((e) => e.seats > 0 && !hasStarted(e)).slice(0, 6);
 
+  // Ambient glow: the first featured photo, blurred far out of focus behind the top of the page.
+  const backdrop = featured.flatMap((e) => [e.posterUrl, ...(e.gallery ?? [])]).find((url) => url && !isVideoUrl(url));
+
   return (
     <div className="space-y-6">
+      {backdrop && (
+        <img src={backdrop} alt="" aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70vh] w-full object-cover opacity-30 blur-3xl [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+      )}
       {featured.length > 0 && <Carousel title="Happening soon" events={featured} onBook={setBooking} />}
 
-      <section aria-label="Find events" className="space-y-3 rounded-lg bg-white p-4 shadow-sm ring-1 ring-neutral-200">
+      <section aria-label="Find events" className="space-y-3 rounded-xl bg-neutral-900/80 p-4 ring-1 ring-white/10">
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
           <label htmlFor="f-name" className="sr-only">Search events by name</label>
           <input
@@ -92,7 +100,7 @@ export default function EventsPage({ isAdmin, notify }) {
               {c}
             </button>
           ))}
-          <span className="mx-1 w-px shrink-0 bg-neutral-200" aria-hidden="true" />
+          <span className="mx-1 w-px shrink-0 bg-neutral-800" aria-hidden="true" />
           {DATE_CHIPS.map(([label, last]) => {
             const range = last === null ? { from: '', to: '' } : { from: localDay(0), to: localDay(last) };
             return (
@@ -106,7 +114,7 @@ export default function EventsPage({ isAdmin, notify }) {
         </div>
 
         <details className="group">
-          <summary className="cursor-pointer py-2.5 text-sm font-bold text-neutral-700 select-none hover:text-neutral-900">
+          <summary className="cursor-pointer py-2.5 text-sm font-bold text-neutral-300 select-none hover:text-white">
             More filters: venue, price, dates
           </summary>
           <form
@@ -143,8 +151,8 @@ export default function EventsPage({ isAdmin, notify }) {
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-neutral-900">{isFiltered ? 'Search results' : 'All upcoming events'}</h1>
-          <p className="text-sm text-neutral-600">
+          <h1 className="text-2xl font-black text-white sm:text-3xl">{isFiltered ? 'Search results' : 'All upcoming events'}</h1>
+          <p className="text-sm text-neutral-400">
             {events && `${events.length} event${events.length === 1 ? '' : 's'}`}
             {isFiltered && ' · includes past events that match'}
           </p>
@@ -153,11 +161,11 @@ export default function EventsPage({ isAdmin, notify }) {
       </div>
 
       {events === null ? (
-        <p className="py-16 text-center text-neutral-500">Loading events…</p>
+        <p className="py-16 text-center text-neutral-400">Loading events…</p>
       ) : events.length === 0 ? (
-        <div className="rounded-lg border-2 border-dashed border-neutral-300 py-16 text-center text-neutral-600">
+        <div className="rounded-lg border-2 border-dashed border-white/15 py-16 text-center text-neutral-400">
           No events match.{' '}
-          {isFiltered && <button className="font-bold text-rose-700 underline" onClick={() => apply(NO_FILTERS)}>Clear filters</button>}
+          {isFiltered && <button className="font-bold text-rose-400 underline" onClick={() => apply(NO_FILTERS)}>Clear filters</button>}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">

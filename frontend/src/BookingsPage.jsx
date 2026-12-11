@@ -23,14 +23,14 @@ export default function BookingsPage({ notify }) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-black text-neutral-900">My bookings</h1>
-        <p className="text-sm text-neutral-600">Cancel any time before the event starts.</p>
+        <h1 className="text-2xl font-black text-white">My bookings</h1>
+        <p className="text-sm text-neutral-400">Cancel any time before the event starts.</p>
       </div>
 
       {bookings === null ? (
-        <p className="py-16 text-center text-neutral-500">Loading bookings…</p>
+        <p className="py-16 text-center text-neutral-400">Loading bookings…</p>
       ) : bookings.length === 0 ? (
-        <div className="rounded-lg border-2 border-dashed border-neutral-300 py-16 text-center text-neutral-600">
+        <div className="rounded-lg border-2 border-dashed border-white/15 py-16 text-center text-neutral-400">
           You have no bookings yet.
         </div>
       ) : (
@@ -39,7 +39,7 @@ export default function BookingsPage({ notify }) {
             const cancelled = b.status === 'cancelled';
             const canCancel = !cancelled && !hasStarted(b);
             return (
-              <li key={b.id} className="flex overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-neutral-200">
+              <li key={b.id} className="flex overflow-hidden rounded-lg bg-neutral-900 shadow-sm ring-1 ring-white/10">
                 <Poster
                   event={{ name: b.eventName, category: b.category, posterUrl: b.posterUrl }}
                   showName={false}
@@ -48,19 +48,19 @@ export default function BookingsPage({ notify }) {
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-1 p-3 sm:p-4">
                   <span
                     className={`rounded px-2 py-0.5 text-xs font-black uppercase ${
-                      cancelled ? 'bg-neutral-200 text-neutral-700' : 'bg-emerald-700 text-white'
+                      cancelled ? 'bg-neutral-800 text-neutral-300' : 'bg-emerald-700 text-white'
                     }`}
                   >
                     {b.status}
                   </span>
-                  <h2 className="line-clamp-2 text-lg leading-snug font-bold text-neutral-900">{b.eventName}</h2>
-                  <p className="text-sm font-semibold text-neutral-800">{formatDate(b.startsAt)}</p>
-                  <p className="truncate text-sm text-neutral-600">{b.venue}</p>
-                  <div className="mt-auto flex flex-wrap items-end justify-between gap-2 self-stretch border-t border-dashed border-neutral-300 pt-2">
-                    <p className="text-sm text-neutral-700">
-                      <strong className="text-lg text-neutral-900">{formatPrice(b.totalPrice)}</strong>
+                  <h2 className="line-clamp-2 text-lg leading-snug font-bold text-white">{b.eventName}</h2>
+                  <p className="text-sm font-semibold text-neutral-200">{formatDate(b.startsAt)}</p>
+                  <p className="truncate text-sm text-neutral-400">{b.venue}</p>
+                  <div className="mt-auto flex flex-wrap items-end justify-between gap-2 self-stretch border-t border-dashed border-white/15 pt-2">
+                    <p className="text-sm text-neutral-300">
+                      <strong className="text-lg text-white">{formatPrice(b.totalPrice)}</strong>
                       {' '}· {b.tickets} ticket{b.tickets > 1 ? 's' : ''}
-                      <span className="block text-xs text-neutral-500">Booking #{b.id} · {formatDate(b.bookedAt)}</span>
+                      <span className="block text-xs text-neutral-400">Booking #{b.id} · {formatDate(b.bookedAt)}</span>
                     </p>
                     {canCancel && <button className="btn-danger px-3 py-1.5" onClick={() => cancel(b)}>Cancel</button>}
                   </div>

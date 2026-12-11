@@ -64,10 +64,10 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
       ref={dialog}
       onClose={onClose}
       aria-labelledby="event-form-title"
-      className="m-auto w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-0 shadow-2xl max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none"
+      className="m-auto w-full max-w-2xl overflow-y-auto rounded-lg bg-neutral-900 p-0 shadow-2xl max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none"
     >
       <form onSubmit={submit} className="space-y-4 p-4 sm:p-6">
-        <h2 id="event-form-title" className="text-xl font-black text-neutral-900">
+        <h2 id="event-form-title" className="text-xl font-black text-white">
           {event.id ? 'Edit event' : 'New event'}
         </h2>
         <div className="flex gap-5">
@@ -89,7 +89,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
               <label className="label" htmlFor="ev-gallery">More images or videos (optional, one URL per line, up to 10)</label>
               <textarea id="ev-gallery" rows={3} className="input font-mono text-xs" value={form.gallery} onChange={update('gallery')}
                 placeholder={'https://…/crowd.jpg\nhttps://…/stage.mp4'} />
-              <p className="mt-1 text-xs text-neutral-500">They slide in a loop with the poster.</p>
+              <p className="mt-1 text-xs text-neutral-400">They slide in a loop with the poster.</p>
             </div>
             <div className="sm:col-span-2">{field('startsAt', 'Date & time', { type: 'datetime-local' })}</div>
             {field('price', 'Ticket price (₹)', { type: 'number', min: 0, step: '0.01' })}
@@ -105,7 +105,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
       {event.id && (
         <form
           onSubmit={(e) => { e.preventDefault(); act(() => onAddSeats(seatsToAdd)); }}
-          className="flex flex-wrap items-end gap-3 border-t border-neutral-200 bg-neutral-100 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
+          className="flex flex-wrap items-end gap-3 border-t border-white/10 bg-neutral-950 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
         >
           <div>
             <label className="label" htmlFor="ev-add-seats">Add seats</label>
@@ -121,7 +121,7 @@ export default function EventForm({ event, onClose, onSave, onAddSeats }) {
             />
           </div>
           <button className="btn-ghost" disabled={busy}>Add seats</button>
-          <p className="text-xs text-neutral-600">Adds to the {event.seats} seats left now.</p>
+          <p className="text-xs text-neutral-400">Adds to the {event.seats} seats left now.</p>
         </form>
       )}
     </dialog>

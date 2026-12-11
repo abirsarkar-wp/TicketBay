@@ -35,8 +35,8 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-neutral-100">
-      <header className="sticky top-0 z-30 bg-neutral-900 text-white shadow-md">
+    <div className="relative isolate min-h-screen bg-neutral-950 text-white">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-neutral-950 text-white">
         <div className="mx-auto flex max-w-[96rem] items-center gap-1 px-3 sm:gap-2 sm:px-6">
           <span className="mr-1 text-base font-black tracking-tight sm:mr-4 sm:text-lg">
             <span className="text-rose-500">Ticket</span>Bay

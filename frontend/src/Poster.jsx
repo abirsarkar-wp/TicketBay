@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Flat category colours (white text passes WCAG AA on each). Full class names so Tailwind finds them.
+// Flat category colours: white text passes WCAG AA on each bg; the text shades are for dark surfaces. Full class names so Tailwind finds them.
 export const CATEGORY_STYLES = {
-  concert: { bg: 'bg-violet-700', text: 'text-violet-700', icon: '🎸' },
-  conference: { bg: 'bg-sky-700', text: 'text-sky-700', icon: '🎤' },
-  sports: { bg: 'bg-emerald-700', text: 'text-emerald-700', icon: '🏟️' },
-  theatre: { bg: 'bg-amber-700', text: 'text-amber-700', icon: '🎭' },
+  concert: { bg: 'bg-violet-700', text: 'text-violet-400', icon: '🎸' },
+  conference: { bg: 'bg-sky-700', text: 'text-sky-400', icon: '🎤' },
+  sports: { bg: 'bg-emerald-700', text: 'text-emerald-400', icon: '🏟️' },
+  theatre: { bg: 'bg-amber-700', text: 'text-amber-400', icon: '🎭' },
 };
 export const categoryStyle = (category) => CATEGORY_STYLES[category] ?? CATEGORY_STYLES.concert;
 

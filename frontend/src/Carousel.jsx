@@ -39,7 +39,7 @@ export default function Carousel({ title, events, onBook }) {
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
     >
       <div className="mb-3 flex items-center justify-between">
-        <h2 id="carousel-title" className="text-xl font-black text-neutral-900">{title}</h2>
+        <h2 id="carousel-title" className="text-2xl font-black text-white sm:text-3xl">{title}</h2>
         {/* Touch users swipe; arrows are for mouse and keyboard. */}
         <div className="flex gap-2 pointer-coarse:hidden">
           <button className="btn-ghost w-10 p-0 text-lg" onClick={() => advance(-1, track.current.clientWidth * 0.9)} aria-label="Scroll back">‹</button>
@@ -54,13 +54,13 @@ export default function Carousel({ title, events, onBook }) {
               key={`${copy ? 'copy' : 'main'}-${event.id}`}
               aria-hidden={copy || undefined}
               inert={copy || undefined}
-              className="relative w-[85%] shrink-0 snap-start overflow-hidden rounded-lg bg-neutral-900 shadow-md sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.7rem)] 2xl:w-[calc(25%-0.75rem)]"
+              className="relative w-[88%] shrink-0 snap-start overflow-hidden rounded-xl bg-neutral-900 shadow-2xl shadow-black/50 ring-1 ring-white/10 sm:w-[calc(50%-0.5rem)] xl:w-[calc(33.333%-0.7rem)]"
             >
               <Poster event={event} showName={false} className="aspect-video w-full" />
               {/* Solid-to-clear scrim keeps white text readable on any poster. */}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent p-4 pt-12 text-white">
                 <p className="text-xs font-bold tracking-wide text-rose-400 uppercase">{formatShowtime(event.startsAt)}</p>
-                <h3 className="truncate text-lg font-black">{event.name}</h3>
+                <h3 className="truncate text-lg font-black sm:text-2xl">{event.name}</h3>
                 <div className="mt-1 flex items-center justify-between gap-3">
                   <span className="truncate text-sm text-neutral-300">{event.venue}</span>
                   <button className="btn-primary shrink-0 px-3" onClick={() => onBook(event)} aria-label={`Book ${event.name}`}>
