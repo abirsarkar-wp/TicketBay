@@ -1,0 +1,38 @@
+const SESSION_KEY = 'session';
+
+export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
+
+export const loadSession = () => JSON.parse(localStorage.getItem(SESSION_KEY));
+export const saveSession = (session) => localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+export const clearSession = () => localStorage.removeItem(SESSION_KEY);
+
+/** Calls the API with the stored token. Throws an Error carrying the API's message on failure. */
+export async function api(path, { method = 'GET', body } = {}) {
+  const token = loadSession()?.token;
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: {
+      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  // An expired or invalid token: drop it and go back to the login screen.
+  if (res.status === 401 && token) {
+    clearSession();
+    window.location.reload();
+  }
+
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error ?? `Request failed (${res.status})`);
+  return data;
+}
+
+export const hasStarted = (event) => new Date(event.startsAt) <= new Date();
+
+export const formatDate = (iso) =>
+  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+
+export const formatPrice = (amount) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
