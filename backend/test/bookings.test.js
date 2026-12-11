@@ -93,6 +93,7 @@ describe('Bookings', () => {
       assert.equal(res.status, 200);
       assert.deepEqual(res.body.map((b) => b.tickets), [3, 1]);
       assert.equal(res.body[0].eventName, 'Rock Night');
+      assert.equal(res.body[0].posterUrl, 'https://images.example.com/rock-night.jpg');
       assert.equal(res.body[0].venue, 'City Arena');
       assert.ok(res.body[0].startsAt);
     });
