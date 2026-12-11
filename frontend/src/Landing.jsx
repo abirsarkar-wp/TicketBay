@@ -125,7 +125,7 @@ export default function Landing({ onAuth }) {
         </ul>
       </div>
 
-      {/* Poster wall: endless strip of event photos and videos */}
+      {/* Poster wall: endless strip of event photos */}
       <section aria-label="Events on TicketBay" className="overflow-hidden py-10">
         <div className="flex w-max animate-marquee gap-4 pr-4 [animation-duration:60s] hover:[animation-play-state:paused] motion-reduce:animate-none">
           {[...WALL, ...WALL].map((item, i) => (
