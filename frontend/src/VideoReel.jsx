@@ -24,7 +24,9 @@ const loadYouTubeApi = () => (youTubeApi ??= new Promise((resolve) => {
 
 /**
  * Hero video reel: plays each clip's best part, then slides left to the next, in an endless loop.
- * The YouTube player itself stays unobscured (their terms); arrows sit below it.
+ * Two players take turns: while one is on screen, the other loads the next clip and waits paused, so the next
+ * clip starts as the slide ends instead of 2-3 s later. The YouTube player itself stays unobscured (their terms);
+ * arrows sit below it.
  * Slides are [last, ...clips, first]: after sliding onto a copy at either end we jump to the real one unanimated.
  */
 export default function VideoReel() {
@@ -33,10 +35,11 @@ export default function VideoReel() {
   const [pos, setPos] = useState(1);
   const [animate, setAnimate] = useState(false);
   const [playerVisible, setPlayerVisible] = useState(false);
+  const [active, setActive] = useState(0); // which of the two players is on screen
   const current = (pos - 1 + count) % count;
-  const host = useRef(null);
-  const player = useRef(null);
-  const ready = useRef(false);
+  const hosts = [useRef(null), useRef(null)];
+  const slots = useRef([]); // per player: { player, clip (index into CLIPS), ready }
+  const activeRef = useRef(0);
   const go = useRef(null);
 
   go.current = (step) => {
@@ -47,39 +50,62 @@ export default function VideoReel() {
     setPos((p) => Math.min(Math.max(p + step, 0), count + 1));
   };
 
+  const clipArgs = (i) => ({ videoId: CLIPS[i].id, startSeconds: CLIPS[i].start, endSeconds: CLIPS[i].end });
+  // Loads clip i into a hidden player; it starts playing and pauses itself (onStateChange), buffered and ready.
+  const preload = (slot, i) => { slot.clip = i; slot.player.loadVideoById(clipArgs(i)); };
+
   useEffect(() => {
     let cancelled = false;
     loadYouTubeApi().then((YT) => {
       if (cancelled) return;
-      const el = document.createElement('div');
-      host.current.append(el);
-      const { id, start, end } = CLIPS[0];
-      player.current = new YT.Player(el, {
-        host: 'https://www.youtube-nocookie.com',
-        videoId: id,
-        width: '100%',
-        height: '100%',
-        playerVars: { autoplay: still ? 0 : 1, mute: 1, start, end, playsinline: 1, rel: 0 },
-        events: {
-          onReady: () => { ready.current = true; if (still) setPlayerVisible(true); },
-          onStateChange: (e) => {
-            if (e.data === YT.PlayerState.PLAYING) setPlayerVisible(true);
-            if (e.data === YT.PlayerState.ENDED) go.current(1);
+      // In reduce-motion mode nothing plays by itself, so there is nothing to load ahead: one player is enough.
+      slots.current = (still ? [0] : [0, 1]).map((k) => {
+        const el = document.createElement('div');
+        hosts[k].current.append(el);
+        const slot = { clip: k, ready: false };
+        slot.player = new YT.Player(el, {
+          host: 'https://www.youtube-nocookie.com',
+          videoId: CLIPS[k].id,
+          width: '100%',
+          height: '100%',
+          playerVars: { autoplay: still ? 0 : 1, mute: 1, start: CLIPS[k].start, end: CLIPS[k].end, playsinline: 1, rel: 0 },
+          events: {
+            onReady: () => { slot.ready = true; if (still) setPlayerVisible(true); },
+            onStateChange: (e) => {
+              const onScreen = k === activeRef.current;
+              if (e.data === YT.PlayerState.PLAYING) { if (onScreen) setPlayerVisible(true); else slot.player.pauseVideo(); }
+              if (e.data === YT.PlayerState.ENDED && onScreen) go.current(1);
+            },
+            // Removed or blocked video: skip it on screen; a hidden one just loads again when its turn comes.
+            onError: () => { if (k === activeRef.current) go.current(1); else slot.clip = null; },
           },
-          onError: () => go.current(1), // removed or blocked video: skip it
-        },
+        });
+        return slot;
       });
     });
-    return () => { cancelled = true; player.current?.destroy(); ready.current = false; };
+    return () => { cancelled = true; slots.current.forEach((slot) => slot.player.destroy()); slots.current = []; };
   }, [still]);
 
   useEffect(() => {
-    if (!ready.current) return;
-    const { id, start, end } = CLIPS[current];
-    const clip = { videoId: id, startSeconds: start, endSeconds: end };
-    if (still) player.current.cueVideoById(clip);
-    else player.current.loadVideoById(clip);
-    if (still) setPlayerVisible(true);
+    const s = slots.current;
+    if (!s.length || !s.every((slot) => slot.ready)) return;
+    const a = activeRef.current;
+    if (s[a].clip === current) return; // already on screen (the first clip)
+    if (still) { s[a].clip = current; s[a].player.cueVideoById(clipArgs(current)); setPlayerVisible(true); return; }
+    const b = 1 - a;
+    if (s[b].clip === current) {
+      // Loaded ahead: just swap players and press play.
+      activeRef.current = b;
+      setActive(b);
+      s[b].player.playVideo();
+    } else {
+      s[a].clip = current;
+      s[a].player.loadVideoById(clipArgs(current));
+    }
+    const hidden = s[1 - activeRef.current];
+    const next = (current + 1) % count;
+    if (hidden.clip !== next) preload(hidden, next);
+    else hidden.player.pauseVideo();
   }, [current, still]);
 
   // The thumbnail stays up until the clip really plays, so a slow start never shows as a black box.
@@ -118,7 +144,10 @@ export default function VideoReel() {
             Loading…
           </span>
         )}
-        <div ref={host} className={`absolute inset-0 transition-opacity duration-300 ${playerVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
+        {/* A player loaded ahead may already be playing during the slide: it shows once the slide has ended. */}
+        {hosts.map((host, k) => (
+          <div key={k} ref={host} className={`absolute inset-0 transition-opacity duration-300 ${playerVisible && !animate && k === active ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
+        ))}
       </div>
       <figcaption className="mt-3 flex items-center gap-3 text-sm text-neutral-300">
         <button className="btn h-10 w-10 shrink-0 border border-white/30 p-0 text-lg text-white hover:bg-white/10" onClick={() => go.current(-1)} aria-label="Previous video">‹</button>
