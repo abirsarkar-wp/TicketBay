@@ -40,6 +40,30 @@ describe('Events', () => {
       assert.equal(res.body.startsAt, '2030-05-01T13:00:00.000Z');
     });
 
+    it('makes the poster image optional', async () => {
+      const { posterUrl, ...withoutPoster } = sampleEvent();
+      const missing = await create(withoutPoster);
+      const blank = await create(sampleEvent({ code: 'BLANK', posterUrl: '' }));
+
+      assert.equal(missing.status, 201);
+      assert.equal(missing.body.posterUrl, null);
+      assert.equal(blank.body.posterUrl, null);
+    });
+
+    for (const posterUrl of ['javascript:alert(1)', 'not a url', 'ftp://files.example.com/a.jpg', 42]) {
+      it(`rejects posterUrl = ${JSON.stringify(posterUrl)} with 400`, async () => {
+        const res = await create(sampleEvent({ posterUrl }));
+        assert.equal(res.status, 400);
+        assert.match(res.body.error, /posterUrl/);
+      });
+    }
+
+    it('lets an update remove the poster', async () => {
+      await create(sampleEvent());
+      const res = await ctx.api('PUT', '/api/events/1', { token: admin, body: { posterUrl: null } });
+      assert.equal(res.body.posterUrl, null);
+    });
+
     for (const [field, value] of [
       ['code', ''],
       ['name', '   '],
