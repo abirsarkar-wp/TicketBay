@@ -5,7 +5,7 @@ import { HttpError, isNonEmptyString } from './errors.js';
 export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
 
 /** Checks a full event and returns it normalized (trimmed text, UTC ISO date). Throws 400 on the first bad field. */
-function validateEvent(event) {
+export function validateEvent(event) {
   for (const field of ['code', 'name', 'venue']) {
     if (!isNonEmptyString(event[field])) throw new HttpError(400, `${field} is required`);
   }
